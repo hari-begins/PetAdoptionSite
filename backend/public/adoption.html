@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Details</title>
+    <link rel="stylesheet" href="css/adoption.css">
+</head>
+<body>
+    <header>
+        <h1>Pet Details</h1>
+        <a href="index.html" class="back-button">Back to Home</a>
+    </header>
+
+    <main>
+        <section id="pet-info">
+            <h2 id="pet-name">Buddy</h2>
+            <img id="pet-image" src="images/dog1.jpeg" alt="Buddy">
+            <div class="pet-details">
+                <p id="pet-breed">Breed: Golden Retriever</p>
+                <p id="pet-age">Age: 3 years</p>
+                <p id="pet-description">Buddy is a friendly and energetic dog who loves to play fetch and go for long walks. He is looking for a loving home!</p>
+                <br>
+                <a href="details.html" class="adopt-button" style="border-radius: 10px;">Adopt Me</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        
+    </footer>
+
+    <script>
+        // Get the URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const pet = urlParams.get('pet');
+
+        // Set pet details based on the selected pet
+        if (pet === 'buddy') {
+            document.getElementById('pet-name').innerText = 'Buddy';
+            document.getElementById('pet-image').src = 'images/dog3.jpeg';
+            document.getElementById('pet-breed').innerText = 'Breed: Golden Retriever';
+            document.getElementById('pet-age').innerText = 'Age: 3 years';
+            document.getElementById('pet-description').innerText = 'Buddy is a friendly and energetic dog who loves to play fetch and go for long walks. He is looking for a loving home!';
+        } else if (pet === 'whiskers') {
+            document.getElementById('pet-name').innerText = 'Whiskers';
+            document.getElementById('pet-image').src = 'images/cat1.jpeg';
+            document.getElementById('pet-breed').innerText = 'Breed: Tabby';
+            document.getElementById('pet-age').innerText = 'Age: 2 years';
+            document.getElementById('pet-description').innerText = 'Whiskers is a playful and affectionate cat who loves to cuddle and play with toys.';
+        }
+    </script>
+</body>
+</html>

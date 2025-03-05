@@ -1,0 +1,29 @@
+# Node.js dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Build and output directories
+dist/
+build/
+
+# Logs
+*.log
+
+# MongoDB-related files
+dump/
+*.gz
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# IDE and editor settings
+.vscode/
+.idea/
+
+# Cache and temp files
+*.cache/
+*.tmp/
+ 

@@ -1,0 +1,58 @@
+/*=============== DONATE PAGE ===============*/
+#donate-form {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: var(--container-color);
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 16px hsla(230, 75%, 15%, 0.1);
+}
+
+#donate-form label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: var(--font-medium);
+    color: var(--title-color);
+}
+
+#donate-form input,
+#donate-form select,
+#donate-form button {
+    width: 100%;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 0.5rem;
+    font-size: var(--normal-font-size);
+    background-color: var(--body-color);
+    color: var(--text-color);
+}
+
+#donate-form input:focus,
+#donate-form select:focus {
+    outline: none;
+    border-color: var(--first-color);
+}
+
+#donate-form button {
+    background-color: var(--first-color);
+    color: #fff;
+    font-weight: var(--font-semi-bold);
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+#donate-form button:hover {
+    background-color: hsl(230, 75%, 50%);
+}
+
+header h1 {
+    text-align: center; /* Center the text */
+}
+
+/*=============== BREAKPOINTS ===============*/
+@media screen and (min-width: 576px) {
+    #donate-form {
+        padding: 3rem;
+    }
+}
