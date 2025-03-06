@@ -3,16 +3,14 @@
 <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
+   
    <!--=============== REMIXICONS ===============-->
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.css">
-    
+   
    <!--=============== CSS ===============-->
    <link rel="stylesheet" href="css/home.css">
-    
+   
    <title>Paws - Pet Care Services</title>
-   <script src="assets/home.js"></script>
-
 </head>
 <body>
 
@@ -20,46 +18,32 @@
    <header class="header" id="header">
       <nav class="nav container">
          <a href="#" class="nav__logo"><img src="images/paws.png" alt="Paws Logo"></a>
-          <h1>FURRY TALES</h1>
+         <h1>FURRY TALES</h1>
          <div class="nav__menu" id="nav-menu">
             <ul class="nav__list">
                <li class="nav__item">
                   <a href="index.html" class="nav__link">Home</a>
                </li>
-                
                <li class="nav__item">
                   <a href="#about" class="nav__link">About Us</a>
                </li>
-                
                <li class="nav__item">
                   <a href="#" class="nav__link">Services</a>
                </li>
-                
                <li class="nav__item">
                   <a href="donate.html" class="nav__link">Donate</a>
                </li>
-                
                <li class="nav__item">
                   <a href="#contact" class="nav__link">Contact</a>
                </li>
             </ul>
-             
-            <!-- Close button -->
             <div class="nav__close" id="nav-close">
                <i class="ri-close-line"></i>
             </div>
          </div>
-          
          <div class="nav__actions">
-            <!-- Search button -->
-<i class="ri-search-line nav__search icon" id="search-btn"></i>
-
-             
-            <!-- Login button -->
+            <i class="ri-search-line nav__search icon" id="search-btn"></i>
             <i class="ri-user-line nav__login" id="login-btn"></i><span id="user-name" style="margin-left: 5px;"></span>
-
-             
-            <!-- Toggle button -->
             <div class="nav__toggle" id="nav-toggle">
                <i class="ri-menu-line"></i>
             </div>
@@ -71,111 +55,49 @@
    <div class="search" id="search">
       <form action="" class="search__form">
          <i class="ri-search-line search__icon"></i>
-<input type="search" placeholder="What are you looking for?" class="search__input input">
-
+         <input type="search" placeholder="What are you looking for?" class="search__input input">
       </form>
-      
       <i class="ri-close-line search__close" id="search-close"></i>
    </div>
-   <br>
-   <br>
-   <br>
-   <br>
-   <br>
 
-
-   
    <!--==================== MAIN ====================-->
+   <br><br><br><br>
    <main class="main">
-      <!-- Add your main content here -->
+      <section id="cats">
+         <h2>Cats</h2><br>
+         <div class="pet-scroll" id="cat-list"></div>
+     </section>
 
-      
-      <section id="cats"> 
-          <h2>Featured Cats</h2>
-          <div class="pet-scroll">
-              <div class="pet">
-                  <img src="images/cat1.jpeg" alt="Cat 1">
-                  <h3>Whiskers</h3>
-                  <p>Age: 2 years | Breed: Tabby</p>
-              </div>
-              <div class="pet">
-                  <img src="images/cat2.jpeg" alt="Cat 2">
-                  <h3>Fluffy</h3>
-                  <p>Age: 3 years | Breed: Persian</p>
-              </div>
-              <div class="pet">
-                  <img src="images/cat3.jpeg" alt="Cat 3">
-                  <h3>Shadow</h3>
-                  <p>Age: 1 year | Breed: Domestic Shorthair</p>
-              </div>
-              <div class="pet">
-                  <img src="images/cat4.jpeg" alt="Cat 4">
-                  <h3>Ginger</h3>
-                  <p>Age: 4 years | Breed: Maine Coon</p>
-              </div>
-              <div class="pet">
-                  <img src="images/cat5.jpeg" alt="Cat 5">
-                  <h3>Simba</h3>
-                  <p>Age: 5 years | Breed: Bengal</p>
-              </div>
-          </div>
-      </section>
+     <section id="dogs">
+         <h2>Dogs</h2><br>
+         <div class="pet-scroll" id="dog-list"></div>
+     </section>
 
-      <section id="dogs">
-          <h2>Featured Dogs</h2>
-          <div class="pet-scroll">
-             <a href="adoption.html"> <div class="pet">
-                  <img src="images/dog1.jpeg" alt="Dog 1">
-                  <h3>Buddy</h3>
-                  <p>Age: 2 years | Breed: Golden Retriever</p>
-              </div></a>
-              <div class="pet">
-                  <img src="images/dog2.jpeg" alt="Dog 2">
-                  <h3>Max</h3>
-                  <p>Age: 3 years | Breed: Bulldog</p>
-              </div>
-              <div class="pet">
-                  <img src="images/dog3.jpeg" alt="Dog 3">
-                  <h3>Rocky</h3>
-                  <p>Age: 4 years | Breed: Beagle</p>
-              </div>
-              <div class="pet">
-                  <img src="images/dog4.jpeg" alt="Dog 4">
-                  <h3>Charlie</h3>
-                  <p>Age: 1 year | Breed: Labrador</p>
-              </div>
-              <div class="pet">
-                  <img src="images/dog5.jpeg" alt="Dog 5">
-                  <h3>Cooper</h3>
-                  <p>Age: 5 years | Breed: Poodle</p>
-              </div>
-            </div>  
-         
-      </section>
-    
-   
-      
-      
+     <section id="fish">
+         <h2>Fish</h2><br>
+         <div class="pet-scroll" id="fish-list"></div>
+     </section>
+
+     <section id="birds">
+         <h2>Birds</h2><br>
+         <div class="pet-scroll" id="bird-list"></div>
+     </section>
+
       <div style="margin-inline: 20px; background: darkslategrey; padding: 10px;align-content:center;">
          <br>
-
          <h2 id="about"><b style="color:aliceblue">ABOUT US</b></h2><br>
-         <p style="color:aliceblue">We are a group of practising our MongodB. This project is made with the intention to practise how to build websites</p>
-         <br>
-         <br>
-         <br>
+         <p style="color:aliceblue">We are a group of practising our MongoDB. This project is made with the intention to practise how to build websites</p>
+         <br><br><br>
          <div style="color:aliceblue">
-         <h2 id="contact"><b>CONTACT US</b></h2><br>
-
-            <p>E-mail:abcdefg123@gmail.com<br>
-            Telephone number:1111 222 333<br>
-         </p>
-            
-
+            <h2 id="contact"><b>CONTACT US</b></h2><br>
+            <p>E-mail: abcdefg123@gmail.com<br>Telephone number: 1111 222 333<br></p>
          </div>
       </div>
-      
    </main>
+
    
-   
-   <script src="assets/home.js"></script>
+
+      <script src="assets/home.js"></script>
+
+</body>
+</html>
