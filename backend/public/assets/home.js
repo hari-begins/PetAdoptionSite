@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
     document.getElementById('login-btn').addEventListener('click', function() {
         // Redirect to register page for authentication
         window.location.href = 'register.html';
@@ -8,45 +8,67 @@ document.addEventListener('DOMContentLoaded', function() {
     const searchBtn = document.getElementById('search-btn');
     const searchInput = document.querySelector('.search__input');
     const searchDiv = document.getElementById('search');
-    const closeBtn = document.getElementById('search-close'); // Updated ID to 'search-close'
-
-    console.log("Search button:", searchBtn); // Log the search button element
-    console.log("Search input:", searchInput); // Log the search input element
-    console.log("Search div:", searchDiv); // Log the search div element
+    const closeBtn = document.getElementById('search-close');
 
     if (searchBtn && searchInput && searchDiv) {
         searchBtn.addEventListener('click', function() {
-            console.log("Search button clicked"); // Log when the search button is clicked
-            searchInput.placeholder = "search"; // Set placeholder text
-            searchDiv.classList.toggle('active'); // Toggle the visibility of the search input
-            searchDiv.classList.add('show-search'); // Add class to show the search modal
-            searchInput.focus(); // Focus on the search input
-            console.log("Search input focused"); // Log when the search input is focused
+            searchInput.placeholder = "search";
+            searchDiv.classList.toggle('active');
+            searchDiv.classList.add('show-search');
+            searchInput.focus();
         });
-    } else {
-        console.error("Search elements not found");
     }
 
-    // Close button functionality
     if (closeBtn) {
         closeBtn.addEventListener('click', function() {
-            searchDiv.classList.remove('show-search'); // Remove class to hide the search modal
-            searchDiv.classList.toggle('active'); // Toggle the visibility of the search input
-            searchInput.value = ''; // Clear the search input
-            console.log("Search modal closed"); // Log when the search modal is closed
+            searchDiv.classList.remove('show-search');
+            searchDiv.classList.toggle('active');
+            searchInput.value = '';
         });
-    } else {
-        console.error("Close button not found");
     }
 
-    // Allow pressing Enter to trigger search
     searchInput.addEventListener('keypress', function(event) {
         if (event.key === 'Enter') {
-            console.log("Enter key pressed in search input");
             const query = searchInput.value;
             if (query) {
                 window.location.href = `search_results.html?query=${encodeURIComponent(query)}`;
             }
         }
     });
+
+    
+    // Fetch and display pets dynamically
+    async function fetchPets() {
+        try {
+            const response = await fetch('/api/pets');
+            const pets = await response.json();
+            displayPets(pets);
+        } catch (error) {
+            console.error('Error fetching pets:', error);
+        }
+    }
+
+    function displayPets(pets) {
+        const categories = {
+            cat: document.getElementById('cat-list'),
+            dog: document.getElementById('dog-list'),
+            fish: document.getElementById('fish-list'),
+            bird: document.getElementById('bird-list')
+        };
+
+        pets.forEach(pet => {
+            const petCard = `
+                <div class="pet">
+                    <img src="${pet.imageUrl}" alt="${pet.name}">
+                    <h3>${pet.name}</h3>
+                    <p>Age: ${pet.age} years | Breed: ${pet.breed}</p>
+                </div>
+            `;
+            if (categories[pet.type]) {
+                categories[pet.type].innerHTML += petCard;
+            }
+        });
+    }
+
+    fetchPets();
 });
