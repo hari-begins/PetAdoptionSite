@@ -146,10 +146,11 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     function filterPets(query) {
         const searchResults = document.getElementById('search-results');
-        searchResults.innerHTML = '';
+        searchResults.innerHTML = `<h3 style="text-align: center; margin-bottom: 10px;">Search results for "${query}":</h3>`;
         searchResults.style.display = 'grid'; // Ensure search results section is visible
         searchResults.style.gridTemplateColumns = 'repeat(auto-fill, minmax(200px, 1fr))'; // Grid view styling
         searchResults.style.gap = '20px';
+        searchResults.style.marginTop = '-20px'; // Bring the row a little up
         let matchFound = false;
 
         fetch('/api/pets')
