@@ -10,19 +10,19 @@
    <!--=============== CSS ===============-->
    <link rel="stylesheet" href="css/home.css">
    
-   <title>Paws - Pet Care Services</title>
+   <title>Furry tales - Pet adoption</title>
 </head>
 <body>
 
    <!--==================== HEADER ====================-->
    <header class="header" id="header">
       <nav class="nav container">
-         <a href="#" class="nav__logo"><img src="images/paws.png" alt="Paws Logo"></a>
+         <a href="Home.html" class="nav__logo"><img src="images/paws.png" alt="Paws Logo"></a>
          <h1>FURRY TALES</h1>
          <div class="nav__menu" id="nav-menu">
             <ul class="nav__list">
                <li class="nav__item">
-                  <a href="index.html" class="nav__link">Home</a>
+                  <a href="Home.html" class="nav__link">Home</a>
                </li>
                <li class="nav__item">
                   <a href="#about" class="nav__link">About Us</a>
@@ -43,7 +43,17 @@
          </div>
          <div class="nav__actions">
             <i class="ri-search-line nav__search icon" id="search-btn"></i>
-            <i class="ri-user-line nav__login" id="login-btn"></i><span id="user-name" style="margin-left: 5px;"></span>
+            <div id="user-info" style="display: none; position: relative;">
+               <span id="username-display"></span>
+               
+               <div id="user-dropdown" style="display: none; position: absolute; background: white; border: 1px solid #ccc; border-radius: 5px; padding: 10px;">
+                  <a href="profile.html"><i class="ri-user-line"></i> Profile</a><br>
+                  <a href="favourites.html"><i class="ri-heart-line"></i> Favourites</a><br>
+                  <a href="#" id="logout-btn"><i class="ri-logout-box-line"></i> Logout</a>
+               </div>
+            </div>
+            <a href="register.html" id="login-btn" style="display: none;"><i class="ri-user-line"></i></a>
+
             <div class="nav__toggle" id="nav-toggle">
                <i class="ri-menu-line"></i>
             </div>

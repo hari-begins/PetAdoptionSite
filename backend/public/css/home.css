@@ -238,6 +238,59 @@
     top: 0;
   }
 
+  /*username dropdown*/
+  #username-display {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+}
+
+#username-display i {
+    margin-left: 5px;
+    transition: transform 0.3s ease;
+}
+
+#username-display .show i {
+    transform: rotate(180deg);
+}
+
+.dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    width: 150px;
+    z-index: 1000;
+}
+
+.dropdown.show {
+    display: block;
+}
+
+.dropdown ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.dropdown li {
+    padding: 10px;
+    text-align: center;
+}
+
+.dropdown li a, .dropdown li {
+    text-decoration: none;
+    color: #333;
+}
+
+.dropdown li:hover {
+    background: #f4f4f4;
+}
+
   /*=============== SEARCH ===============*/
   .search__form {
     display: flex;
@@ -363,6 +416,9 @@
   .show-login .login__form {
     transform: translateY(0);
   }
+  
+ 
+
 
   /*=============== BREAKPOINTS ===============*/
   /* For medium devices */

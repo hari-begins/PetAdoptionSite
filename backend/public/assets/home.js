@@ -1,8 +1,71 @@
 document.addEventListener('DOMContentLoaded', async function() {
-    document.getElementById('login-btn').addEventListener('click', function() {
-        // Redirect to register page for authentication
-        window.location.href = 'register.html';
-    });
+    const loginBtn = document.getElementById('login-btn');
+    const usernameDisplay = document.getElementById('username-display');
+
+    // Fetch and display username if logged in
+    try {
+        const response = await fetch('/get-user');
+        if (!response.ok) {
+            throw new Error('Failed to fetch user');
+        }
+
+        const data = await response.json();
+        console.log('User data:', data);
+
+        if (data.username) {
+            usernameDisplay.innerHTML = `${data.username} <i class="ri-arrow-down-s-line" id="dropdown-arrow"></i>`;
+            document.getElementById('user-info').style.display = 'block';
+
+            loginBtn.style.display = 'none'; // Hide login button when user is logged in
+            console.log(loginBtn); // See if this logs the button element
+
+            createDropdown();
+        } else {
+            usernameDisplay.textContent = '';
+            loginBtn.style.display = 'block'; // Show login button when user is not logged in
+        }
+    } catch (error) {
+        console.error('Error fetching user:', error);
+        usernameDisplay.textContent = '';
+        loginBtn.style.display = 'block'; // Ensure login button shows on error
+    }
+
+    function createDropdown() {
+        const dropdown = document.createElement('div');
+        dropdown.classList.add('dropdown');
+        dropdown.innerHTML = `
+            <ul>
+                <li><a href="profile.html">Profile</a></li>
+                <li><a href="favourites.html">Favourites</a></li>
+                <li id="logout-btn">Logout</li>
+            </ul>
+        `;
+        usernameDisplay.appendChild(dropdown);
+
+        const dropdownArrow = document.getElementById('dropdown-arrow');
+        dropdownArrow.addEventListener('click', function(event) {
+            event.stopPropagation(); // Prevent window click event from immediately closing the dropdown
+            dropdown.classList.toggle('show');
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', async function() {
+            try {
+                const response = await fetch('/logout', { method: 'POST' });
+                const data = await response.json();
+                if (data.message === 'Logout successful') {
+                    window.location.reload();
+                }
+            } catch (error) {
+                console.error('Error logging out:', error);
+            }
+        });
+
+        window.addEventListener('click', function(e) {
+            if (!usernameDisplay.contains(e.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+    }
 
     // Functionality for the search input
     const searchBtn = document.getElementById('search-btn');
