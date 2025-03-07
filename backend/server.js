@@ -1,9 +1,11 @@
-  const express = require("express");
-  const bcrypt = require("bcrypt");
+const express = require("express");
+const bcrypt = require("bcrypt");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const multer = require("multer");
 const path = require("path");
+const session = require('express-session');
+const MongoStore = require('connect-mongo');
 
 // Set up storage for uploaded images
 const storage = multer.diskStorage({
@@ -25,6 +27,16 @@ const PORT = 5000;
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
+app.use(session({
+  secret: 'your_secret_key', // Change this to a strong, random string
+  resave: false,
+  saveUninitialized: false,
+  store: MongoStore.create({
+    mongoUrl: 'mongodb://localhost:27017/pet_adoption',
+    collectionName: 'sessions'
+  }),
+  cookie: { secure: false } // Set to true if using HTTPS
+}));
 
 // API Route for Image Upload
 app.post('/upload', upload.single('image'), (req, res) => {
@@ -33,8 +45,6 @@ app.post('/upload', upload.single('image'), (req, res) => {
         console.error('No file uploaded.'); // Log error if no file is uploaded
         return res.status(400).json({ error: "No file uploaded." });
     }
-
-    console.log('File received:', req.file); // Log the received file
 
     console.log('File received:', req.file); // Log the received file
 
@@ -122,11 +132,31 @@ app.post("/login", async (req, res) => {
       return res.status(400).json({ error: "Invalid credentials" });
     }
 
-    res.json({ message: "Login successful!", username: user.name }); // Return username
+    req.session.user = { name: user.name, email: user.email }; // Save user info in session
+    res.json({ message: "Login successful!", username: user.name });
 
   } catch (error) {
     res.status(500).json({ error: "Server error" });
   }
+});
+
+// API Route to get logged-in user
+app.get('/get-user', (req, res) => {
+  if (req.session.user) {
+    res.json({ username: req.session.user.name });
+  } else {
+    res.json({ username: null });
+  }
+});
+
+// API Route for User Logout
+app.post('/logout', (req, res) => {
+  req.session.destroy(err => {
+    if (err) {
+      return res.status(500).json({ error: "Failed to log out" });
+    }
+    res.json({ message: "Logout successful" });
+  });
 });
 
 // ✅ Redirect "/" to serve "index.html"
