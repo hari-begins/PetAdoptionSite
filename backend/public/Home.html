@@ -28,10 +28,10 @@
                   <a href="#about" class="nav__link">About Us</a>
                </li>
                <li class="nav__item">
-                  <a href="#" class="nav__link">Services</a>
+                  <a href="service.html" class="nav__link">Services</a>
                </li>
                <li class="nav__item">
-                  <a href="donate.html" class="nav__link">Donate</a>
+                  <a href="#fish" class="nav__link">Featured</a>
                </li>
                <li class="nav__item">
                   <a href="#contact" class="nav__link">Contact</a>
@@ -70,8 +70,23 @@
       <i class="ri-close-line search__close" id="search-close"></i>
    </div>
 
-   <!--==================== MAIN ====================-->
+   <!--==================== INTRO ====================-->
+
    <br><br><br><br>
+   <div class="intro-container" style="background-image: url('images/ecp1.jpg'); background-size: cover; background-position: center;">
+      <h1>Welcome to Furry Tales</h1>
+      <br>
+      <p>Your journey to find a furry friend starts here!</p>
+      <blockquote>
+          "The greatness of a nation and its moral progress can be judged by the way its animals are treated." - Mahatma Gandhi
+      </blockquote>
+      <div class="button-container">
+          <a href="#cats" class="adopt-button">Adopt a Pet</a>
+          <a href="donate.html" class="donate-button">Donate</a>
+      </div>
+   </div>
+   <!--==================== MAIN ====================-->
+   <br><br><br>
    <main class="main">
       <section class="category-section" id="cats">
          <h2>Cats</h2><br>
@@ -95,14 +110,48 @@
      <br><br><br>
      <section id="search-results" style="display: none;"></section>
 
-      <div style="margin-inline: 20px; background: darkslategrey; padding: 10px;align-content:center;">
+      
+
+      <!--==================== ABOUT ====================-->
+      <div style="margin-inline: 20px; background: rgba(0, 0, 0, 0.63); padding: 10px;align-content:center;">
          <br>
-         <h2 id="about"><b style="color:aliceblue">ABOUT US</b></h2><br>
-         <p style="color:aliceblue">We are a group of practising our MongoDB. This project is made with the intention to practise how to build websites</p>
-         <br><br><br>
-         <div style="color:aliceblue">
-            <h2 id="contact"><b>CONTACT US</b></h2><br>
-            <p>E-mail: abcdefg123@gmail.com<br>Telephone number: 1111 222 333<br></p>
+         <div class="about-us-container">
+            <h1 class="about-us-title" id="about">About Us</h1>
+            <p class="about-us-description"> We are a dedicated team of five passionate individuals committed to reduce the number of stray animals in our society.We work to promote the human animal bond</p>
+            
+            <div class="about-us-members">
+                <div class="about-us-member">
+                    <center><img src="images\unnamed.png" alt="Member 1"></center>
+                    <div class="about-us-member-name">Mr.Anandhu</div>
+                    <p class="about-us-member-role">Role: Admin</p>
+                    <p>Mr. Anandhu handles the technical part.</p>
+                </div>
+        
+                <div class="about-us-member">
+                    <img src="images\008-care.png" alt="Member1"></center>
+                    <div class="about-us-member-name">Dr.Ashin</div>
+                    <p class="about-us-member-role">Role: Veterinary doctor</p>
+                    <p>Dr. Ashin is a dedicated veterinarian with over 10 years of experience in small animal care. </p>
+                </div>
+        
+                <div class="about-us-member">
+                    <img src="images\011-van.png" alt="Member2">
+                    <div class="about-us-member-name">Officer Amaljith</div>
+                    <p class="about-us-member-role">Role: Animal shelter officer</p>
+                    <p>Officer Amaljith is a well-known officer with 12+ years experience in this field</p>
+                </div>
+             </div>
+                
+               
+
+
+         <h2 id="contact"><b>CONTACT US</b></h2><br>
+
+            <p>E-mail:abcdefg123@gmail.com<br>
+            Telephone number:1111 222 333<br>
+         </p>
+            
+
          </div>
       </div>
    </main>
