@@ -71,17 +71,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
       const data = await response.json();
       if (response.ok) {
-        alert("Registration successful! Redirecting to login...");
+        showAlert("Registration successful! Redirecting to login...","success");
         signUpForm.reset();
         
         // Automatically switch to login page
         openSignIn();
       } else {
-        alert("Error: " + data.error);
+        showAlert(data.error,"error");
       }
     } catch (error) {
       console.error("Error:", error);
-      alert("Something went wrong. Please try again.");
+      showAlert("Something went wrong. Please try again.","info");
     }
   });
 
@@ -128,11 +128,11 @@ document.addEventListener("DOMContentLoaded", function () {
         signInForm.reset();
         window.location.href = "home.html";  // Redirect to home page
       } else {
-        alert("Error: " + data.error);
+        showAlert(data.error,"error");
       }
     } catch (error) {
       console.error("Error:", error);
-      alert("Something went wrong. Please try again.");
+      showAlert("Something went wrong. Please try again.","info");
     }
   });
 

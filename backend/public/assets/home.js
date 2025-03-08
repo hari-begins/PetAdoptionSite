@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
         pets.forEach(pet => {
             const petCard = `
-                <div class="pet">
+                <div class="pet pet-card" data-id="${pet._id}" data-name="${pet.name}" data-image="${pet.imageUrl}" data-breed="${pet.breed}" data-age="${pet.age}" data-type="${pet.type}" data-description="${pet.description}">
                     <img src="${pet.imageUrl}" alt="${pet.name}">
                     <h3>${pet.name}</h3>
                     <p>Age: ${pet.age} years | Breed: ${pet.breed}</p>
@@ -145,12 +145,13 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
 
     function filterPets(query) {
+        document.getElementById('search-heading').innerHTML = `<h4>Search results for "${query}":</h4>`;
         const searchResults = document.getElementById('search-results');
-        searchResults.innerHTML = `<h3 style="text-align: center; margin-bottom: 10px;">Search results for "${query}":</h3>`;
+        searchResults.innerHTML = '';
         searchResults.style.display = 'grid'; // Ensure search results section is visible
         searchResults.style.gridTemplateColumns = 'repeat(auto-fill, minmax(200px, 1fr))'; // Grid view styling
         searchResults.style.gap = '20px';
-        searchResults.style.marginTop = '-20px'; // Bring the row a little up
+        searchResults.style.marginTop = '0'; // Adjusted margin to bring the row a little up
         let matchFound = false;
 
         fetch('/api/pets')
@@ -165,7 +166,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                 if (filteredPets.length > 0) {
                     filteredPets.forEach(pet => {
                         const petCard = `
-                            <div class="pet">
+                            <div class="pet pet-card" data-id="${pet._id}" data-name="${pet.name}" data-image="${pet.imageUrl}" data-breed="${pet.breed}" data-age="${pet.age}" data-description="${pet.description}">
                                 <img src="${pet.imageUrl}" alt="${pet.name}">
                                 <h3>${pet.name}</h3>
                                 <p>Age: ${pet.age} years | Breed: ${pet.breed}</p>
@@ -179,7 +180,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                 categorySections.forEach(section => section.style.display = 'none');
 
                 if (!matchFound) {
-                    alert('No pets found matching your search.');
+                    showAlert('No pets found matching your search.',"error");
                     searchResults.style.display = 'none'; // Hide search results if no match
                     categorySections.forEach(section => section.style.display = 'block');
                 }
@@ -188,4 +189,19 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
 
     fetchPets();
+
+    document.addEventListener('click', function(e) {
+        const card = e.target.closest('.pet-card');
+        if (card) {
+            const petName = encodeURIComponent(card.getAttribute('data-name'));
+            const petImage = encodeURIComponent(card.getAttribute('data-image'));
+            const petBreed = encodeURIComponent(card.getAttribute('data-breed'));
+            const petAge = encodeURIComponent(card.getAttribute('data-age'));
+            const petType = encodeURIComponent(card.getAttribute('data-type')); 
+            const petDescription = encodeURIComponent(card.getAttribute('data-description'));
+    
+            window.location.href = `pet_details.html?name=${petName}&image=${petImage}&breed=${petBreed}&age=${petAge}&type=${petType}&description=${petDescription}`; // <-- Add type here
+        }
+    });
+    
 });

@@ -6,6 +6,7 @@
     <title>Donate a Pet</title>
     <link rel="stylesheet" href="css/home.css">
     <link rel="stylesheet" href="css/donate.css">
+    <link rel="stylesheet" href="css/alert.css">
 </head>
 <body>
     <header>
@@ -38,38 +39,7 @@
             <button type="submit">Donate Pet</button>
         </form>
     </main>
-    <script>
-        document.getElementById('donate-form').addEventListener('submit', async function(event) {
-            event.preventDefault();
-            const formData = new FormData(this);
-            const imageFile = document.getElementById('imageUpload').files[0];
-            const petData = Object.fromEntries(formData.entries());
-            const imageFormData = new FormData();
-            imageFormData.append('image', imageFile);
-
-            const imageResponse = await fetch('/upload', {
-                method: 'POST',
-                body: imageFormData,
-            });
-
-            const imageUrl = await imageResponse.json();
-            petData.imageUrl = imageUrl; // Set the image URL from the upload response
-
-            const response = await fetch('/api/pets', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(petData),
-            });
-
-            if (response.ok) {
-                alert('Pet added successfully!');
-                this.reset();
-            } else {
-                alert('Error adding pet.');
-            }
-        });
-    </script>
+    <script src="assets/donate.js"></script>
+    <script src="assets/alert.js"></script>
 </body>
 </html>

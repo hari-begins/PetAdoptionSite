@@ -1,0 +1,510 @@
+/* General Styles */
+:root {
+    --primary-color: #5D5D5D; /* Dark gray from the FURRY TALES header */
+    --accent-color: #4CAF50; /* Green from the Donate button */
+    --light-bg: #f5f5f5; /* Light gray for backgrounds */
+    --white: #ffffff;
+    --text-color: #333333; /* Dark text color */
+    --shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s ease;
+    --cta-color: #4CB0C0; /* Blue/teal from the Adopt a Pet button */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: var(--white);
+    color: var(--text-color);
+    line-height: 1.6;
+    animation: fadeIn 0.8s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Header Styles */
+header {
+    background-color: var(--white);
+    background-image: linear-gradient(to right, #f5f5f5, #e6e6e6);
+    color: var(--primary-color);
+    text-align: center;
+    padding: 25px 0;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 2.5em;
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    animation: slideDown 0.5s ease-out;
+    color: var(--primary-color);
+}
+
+@keyframes slideDown {
+    from { transform: translateY(-30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.back-button {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-size: 1.2em;
+    margin-top: 10px;
+    display: inline-block;
+    position: absolute;
+    left: 20px;
+    top: 20px;
+    padding: 8px 15px;
+    border-radius: 25px;
+    transition: var(--transition);
+    border: 1px solid rgba(93, 93, 93, 0.3);
+    background-color: var(--white);
+}
+
+.back-button:hover {
+    background-color: var(--primary-color);
+    color: white;
+    transform: translateX(-5px);
+}
+
+.back-button:before {
+    content: "←";
+    margin-right: 8px;
+}
+
+/* Main Content */
+main {
+    padding: 30px 20px;
+    display: flex;
+    justify-content: center;
+    min-height: calc(100vh - 140px);
+    background-color: white;
+}
+
+#pet-info {
+    background: var(--light-bg);
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    padding: 30px;
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+    transition: var(--transition);
+    animation: fadeUp 0.7s ease-out;
+    position: relative;
+    overflow: hidden;
+}
+
+@keyframes fadeUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+#pet-info:hover {
+    box-shadow: 0 8px 20px rgba(93, 93, 93, 0.15);
+    transform: translateY(-5px);
+}
+
+#pet-info:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, var(--primary-color), var(--cta-color));
+}
+
+#pet-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: var(--transition);
+    animation: zoomIn 1s ease-out;
+}
+
+@keyframes zoomIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+#pet-image:hover {
+    transform: scale(1.02);
+}
+
+.pet-name {
+    color: var(--primary-color);
+    font-size: 2em;
+    margin-bottom: 15px;
+    position: relative;
+    display: inline-block;
+}
+
+.pet-name:after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 3px;
+    background-color: var(--cta-color);
+    border-radius: 3px;
+}
+
+.pet-details {
+    margin-top: 25px;
+    padding: 0 10px;
+}
+
+.pet-details p {
+    font-size: 1.1em;
+    margin: 15px 0;
+    padding: 10px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    transition: var(--transition);
+}
+
+.pet-details p:hover {
+    background-color: rgba(76, 176, 192, 0.1);
+    transform: translateX(5px);
+}
+
+.pet-details strong {
+    color: var(--primary-color);
+    margin-right: 5px;
+}
+
+.adopt-button {
+    background-color: var(--cta-color);
+    color: white;
+    padding: 12px 30px;
+    text-decoration: none;
+    border-radius: 30px;
+    font-size: 1.1em;
+    font-weight: bold;
+    display: inline-block;
+    margin-top: 25px;
+    transition: var(--transition);
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(76, 176, 192, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.adopt-button:hover {
+    background-color: #3a8a96;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(76, 176, 192, 0.4);
+}
+
+.adopt-button:active {
+    transform: translateY(-1px);
+}
+
+.adopt-button:before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: 0.5s;
+}
+
+.adopt-button:hover:before {
+    left: 100%;
+}
+
+/* Donate button styling */
+.donate-button {
+    background-color: var(--accent-color);
+    color: white;
+    padding: 12px 30px;
+    text-decoration: none;
+    border-radius: 30px;
+    font-size: 1.1em;
+    font-weight: bold;
+    display: inline-block;
+    margin-top: 25px;
+    margin-left: 15px;
+    transition: var(--transition);
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.donate-button:hover {
+    background-color: #3d8c40;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(76, 175, 80, 0.4);
+}
+
+/* Pet status badge */
+.status-badge {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    font-weight: bold;
+    color: white;
+    background-color: var(--cta-color);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.status-badge.unavailable {
+    background-color: #ef5350;
+}
+
+/* Pet characteristics */
+.pet-characteristics {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.characteristic {
+    background-color: rgba(76, 176, 192, 0.15);
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    color: var(--primary-color);
+    transition: var(--transition);
+}
+
+.characteristic:hover {
+    background-color: var(--cta-color);
+    color: white;
+    transform: translateY(-3px);
+}
+
+/* Related pets section */
+.related-pets {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px dashed rgba(0, 0, 0, 0.1);
+}
+
+.related-pets h3 {
+    margin-bottom: 20px;
+    color: var(--primary-color);
+    font-size: 1.4em;
+}
+
+.related-pets-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.related-pet-card {
+    background-color: var(--white);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: var(--transition);
+    border: 1px solid #e6e6e6;
+}
+
+.related-pet-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(93, 93, 93, 0.1);
+    border-color: var(--cta-color);
+}
+
+.related-pet-image {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+}
+
+.related-pet-name {
+    padding: 10px;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+/* Footer */
+footer {
+    background-color: var(--primary-color);
+    color: var(--white);
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}
+
+/* Loader animation */
+.loader {
+    display: none;
+    width: 48px;
+    height: 48px;
+    border: 5px solid #FFF;
+    border-bottom-color: var(--cta-color);
+    border-radius: 50%;
+    animation: rotation 1s linear infinite;
+    margin: 20px auto;
+}
+
+@keyframes rotation {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Responsive designs */
+@media (max-width: 768px) {
+    header h1 {
+        font-size: 2em;
+    }
+    
+    .back-button {
+        position: static;
+        margin-bottom: 15px;
+        display: block;
+        width: fit-content;
+        margin: 0 auto;
+        margin-top: 15px;
+    }
+    
+    #pet-info {
+        padding: 20px 15px;
+    }
+    
+    .related-pets-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    header h1 {
+        font-size: 1.8em;
+    }
+    
+    main {
+        padding: 15px 10px;
+    }
+    
+    .pet-name {
+        font-size: 1.7em;
+    }
+    
+    .pet-details p {
+        font-size: 1em;
+    }
+    
+    .characteristic {
+        font-size: 0.8em;
+    }
+    
+    .adopt-button, .donate-button {
+        padding: 10px 25px;
+        font-size: 1em;
+    }
+    
+    .related-pets-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .related-pet-image {
+        height: 180px;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --light-bg: #2e2e2e;
+        --white: #232323;
+        --text-color: #e0e0e0;
+    }
+    
+    body {
+        color: #e0e0e0;
+        background-color: #232323;
+    }
+    
+    header {
+        background-image: linear-gradient(to right, #3d3d3d, #4d4d4d);
+        color: white;
+    }
+    
+    header h1 {
+        color: white;
+    }
+    
+    #pet-info {
+        background-color: #2e2e2e;
+    }
+    
+    .pet-details p {
+        border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .pet-details p:hover {
+        background-color: rgba(76, 176, 192, 0.2);
+    }
+    
+    .characteristic {
+        background-color: rgba(76, 176, 192, 0.3);
+        color: #e0e0e0;
+    }
+    
+    .related-pet-card {
+        background-color: #2e2e2e;
+        border-color: #3d3d3d;
+    }
+    
+    .back-button {
+        background-color: rgba(35, 35, 35, 0.8);
+        color: #e0e0e0;
+        border-color: rgba(76, 176, 192, 0.5);
+    }
+    
+    .back-button:hover {
+        background-color: var(--primary-color);
+    }
+}
+
+/* Print styles */
+@media print {
+    .back-button, .adopt-button, .donate-button, .related-pets {
+        display: none;
+    }
+    
+    body, #pet-info {
+        background: white;
+        color: black;
+        box-shadow: none;
+    }
+    
+    #pet-info:before {
+        display: none;
+    }
+}

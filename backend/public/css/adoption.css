@@ -1,64 +1,223 @@
-/* General Styles */
-body {
-    font-family: 'Arial', sans-serif;
+* {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    background-color: #f0f8ff; /* Light background color */
-}
-
-header {
-    background-color: #35424a; /* Dark header */
-    color: #ffffff;
-    text-align: center;
-    padding: 20px 0;
-}
-
-header h1 {
-    margin: 0;
-    font-size: 2.5em;
-}
-
-.back-button {
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 1.2em;
-    margin-top: 10px;
-    display: inline-block;
-}
-
-main {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  
+  body {
+    background-color: #f5f5f5;
+    color: #333;
+    line-height: 1.6;
     padding: 20px;
-    display: flex;
-    justify-content: center;
-}
-
-#pet-info {
-    background: #ffffff; /* White background for pet info */
+  }
+  
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    padding: 30px;
     border-radius: 10px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    padding: 20px;
-    max-width: 600px;
+  }
+  
+  h1 {
     text-align: center;
-}
-
-#pet-image {
-    max-width: 100%;
-    border-radius: 10px;
+    color: #3a86ff;
     margin-bottom: 20px;
-}
-
-.pet-details {
-    margin-top: 20px;
-}
-
-.pet-details p {
-    font-size: 1.1em;
-    margin: 10px 0;
-}
-
-.adopt-button {
-    background-color: #ff6347; /* Tomato color */
+  }
+  
+  .form-description {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #666;
+  }
+  
+  .pet-summary {
+    background-color: #f0f7ff;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  
+  .pet-image {
+    width: 120px;
+    height: 120px;
+    background-color: #ddd;
+    border-radius: 8px;
+    margin-right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #777;
+    font-size: 12px;
+    text-align: center;
+    overflow: hidden;
+  }
+  
+  .pet-details {
+    flex: 1;
+    min-width: 200px;
+  }
+  
+  .pet-details h2 {
+    color: #3a86ff;
+    margin-bottom: 5px;
+  }
+  
+  .pet-details p {
+    margin-bottom: 5px;
+    color: #555;
+  }
+  
+  .form-section {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+  }
+  
+  .form-section h2 {
+    margin-bottom: 15px;
+    color: #3a86ff;
+    font-size: 1.5rem;
+  }
+  
+  .form-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+  }
+  
+  .form-group {
+    flex: 1 0 250px;
+    margin-right: 20px;
+    margin-bottom: 15px;
+  }
+  
+  .form-group:last-child {
+    margin-right: 0;
+  }
+  
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #555;
+  }
+  
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 16px;
+  }
+  
+  textarea {
+    min-height: 100px;
+    resize: vertical;
+  }
+  
+  .checkbox-group {
+    margin-bottom: 15px;
+  }
+  
+  .checkbox-group label {
+    display: flex;
+    align-items: center;
+    font-weight: normal;
+  }
+  
+  .checkbox-group input {
+    width: auto;
+    margin-right: 10px;
+  }
+  
+  .radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  
+  .radio-option {
+    display: flex;
+    align-items: center;
+  }
+  
+  .radio-option input {
+    width: auto;
+    margin-right: 5px;
+  }
+  
+  .btn-container {
+    text-align: center;
+    margin-top: 30px;
+  }
+  
+  .btn {
+    background-color: #3a86ff;
     color: white;
-    padding: 10px 20px;
-    text-decoration: none;
-    border-radius: 5;}
+    border: none;
+    padding: 12px 30px;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  
+  .btn:hover {
+    background-color: #2563eb;
+  }
+  
+  .required::after {
+    content: " *";
+    color: #e63946;
+  }
+  
+  /* Responsive styles */
+  @media (max-width: 768px) {
+    .container {
+      padding: 20px;
+    }
+    
+    .form-group {
+      flex: 1 0 100%;
+      margin-right: 0;
+    }
+    
+    .btn {
+      width: 100%;
+    }
+    
+    .pet-image {
+      margin-bottom: 15px;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    body {
+      padding: 10px;
+    }
+    
+    h1 {
+      font-size: 1.8rem;
+    }
+    
+    .form-section h2 {
+      font-size: 1.3rem;
+    }
+    
+    .pet-summary {
+      flex-direction: column;
+    }
+    
+    .pet-image {
+      margin-right: 0;
+      margin-bottom: 15px;
+    }
+  }
