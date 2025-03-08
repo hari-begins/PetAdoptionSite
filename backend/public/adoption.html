@@ -1,54 +1,88 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pet Details</title>
-    <link rel="stylesheet" href="css/adoption.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adoption-Details</title>
+  <link rel="stylesheet" href="css/adoption.css">
+  <link rel="stylesheet" href="css/alert.css">
 </head>
 <body>
-    <header>
-        <h1>Pet Details</h1>
-        <a href="index.html" class="back-button">Back to Home</a>
-    </header>
-
-    <main>
-        <section id="pet-info">
-            <h2 id="pet-name">Buddy</h2>
-            <img id="pet-image" src="images/dog1.jpeg" alt="Buddy">
-            <div class="pet-details">
-                <p id="pet-breed">Breed: Border Collie</p>
-                <p id="pet-age">Age: 3 years</p>
-                <p id="pet-description">Buddy is a friendly and energetic dog who loves to play fetch and go for long walks. He is looking for a loving home!</p>
-                <br>
-                <a href="details.html" class="adopt-button" style="border-radius: 10px;">Adopt Me</a>
-            </div>
-        </section>
-    </main>
-
-    <footer>
+  <div class="container">
+    <h1>Complete Your Adoption Application</h1>
+    <p class="form-description">You're one step closer to bringing your new pet home! Please complete this application form to continue the adoption process.</p>
+    
+    <!-- Selected Pet Summary -->
+    <div class="pet-summary">
+      <div class="pet-image">
+        <img id="pet-image" src="" alt="Pet photo" />
+      </div>
+      <div class="pet-details">
+        <h2 id="pet-name"></h2>
+        <p id="pet-type"></p>
+        <p id="pet-age"></p>
+        <p id="pet-id"></p>
+      </div>
+    </div>
+    
+    <form id="adoptionForm">
+      <!-- Personal Information Section -->
+      <div class="form-section">
+        <h2>Personal Information</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName" class="required">First Name</label>
+            <input type="text" id="firstName" name="firstName" required>
+          </div>
+          <div class="form-group">
+            <label for="lastName" class="required">Last Name</label>
+            <input type="text" id="lastName" name="lastName" required>
+          </div>
+        </div>
         
-    </footer>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="email" class="required">Email</label>
+            <input type="email" id="email" name="email" required>
+          </div>
+          <div class="form-group">
+            <label for="phone" class="required">Phone Number</label>
+            <input type="tel" id="phone" name="phone" required>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="address" class="required">Street Address</label>
+            <input type="text" id="address" name="address" required>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="city" class="required">City</label>
+            <input type="text" id="city" name="city" required>
+          </div>
+          <div class="form-group">
+            <label for="state" class="required">State</label>
+            <input type="text" id="state" name="state" required>
+          </div>
+          <div class="form-group">
+            <label for="zip" class="required">Zip Code</label>
+            <input type="text" id="zip" name="zip" required>
+          </div>
+        </div>
+      </div>
+      
+      <div class="btn-container">
+        <button type="submit" class="btn">Submit Application</button>
+      </div>
+    </form>
+  </div>
 
-    <script>
-        // Get the URL parameters
-        const urlParams = new URLSearchParams(window.location.search);
-        const pet = urlParams.get('pet');
+  <script src="assets/adoption.js"></script>
+  <script src="assets/alert.js"></script>
 
-        // Set pet details based on the selected pet
-        if (pet === 'buddy') {
-            document.getElementById('pet-name').innerText = 'Buddy';
-            document.getElementById('pet-image').src = 'images/dog3.jpeg';
-            document.getElementById('pet-breed').innerText = 'Breed: Golden Retriever';
-            document.getElementById('pet-age').innerText = 'Age: 3 years';
-            document.getElementById('pet-description').innerText = 'Buddy is a friendly and energetic dog who loves to play fetch and go for long walks. He is looking for a loving home!';
-        } else if (pet === 'whiskers') {
-            document.getElementById('pet-name').innerText = 'Whiskers';
-            document.getElementById('pet-image').src = 'images/cat1.jpeg';
-            document.getElementById('pet-breed').innerText = 'Breed: Tabby';
-            document.getElementById('pet-age').innerText = 'Age: 2 years';
-            document.getElementById('pet-description').innerText = 'Whiskers is a playful and affectionate cat who loves to cuddle and play with toys.';
-        }
-    </script>
+
 </body>
 </html>

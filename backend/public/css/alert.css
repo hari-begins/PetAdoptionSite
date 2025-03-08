@@ -1,0 +1,77 @@
+/* Alert Styles - Add this to your CSS file */
+#alert-container {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    width: 100%;
+    max-width: 400px;
+  }
+  
+  .alert-success-modern, 
+  .alert-error-modern, 
+  .alert-warning-modern {
+    background-color: white;
+    border-radius: 6px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    margin-bottom: 10px;
+    overflow: hidden;
+    position: relative;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+  }
+  
+  .alert-success-modern .content,
+  .alert-error-modern .content,
+  .alert-warning-modern .content {
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+  }
+  
+  .icon-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    color: white;
+  }
+  
+  .alert-success-modern .icon-circle {
+    background-color: #4caf50;
+  }
+  
+  .alert-error-modern .icon-circle {
+    background-color: #d32f2f;
+  }
+  
+  .alert-warning-modern .icon-circle {
+    background-color: #ff8f00;
+  }
+  
+  .progress-bar {
+    height: 4px;
+    background-color: #e0e0e0;
+    width: 100%;
+  }
+  
+  .progress-value {
+    height: 100%;
+    width: 100%;
+  }
+  
+  .alert-success-modern .progress-value {
+    background-color: #4caf50;
+  }
+  
+  .alert-error-modern .progress-value {
+    background-color: #d32f2f;
+  }
+  
+  .alert-warning-modern .progress-value {
+    background-color: #ff8f00;
+  }

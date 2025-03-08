@@ -539,12 +539,16 @@ h2 {
  
   
     /* Text Shadow for Depth */
-    text-shadow: 2px 2px 5px rgba(0, 128, 128, 0.5);
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
     
     /* Optional Border Bottom */
     border-bottom: 4px solid #20b2aa;
   }
-
+  
+  .search-heading{
+    text-align: left;
+    margin-left: 20px;
+  }
   h3 {
     font-size: 1.5rem;
     font-weight: bold;
@@ -558,10 +562,27 @@ h2 {
  
   
     /* Text Shadow for Depth */
-    text-shadow: 2px 2px 5px rgba(0, 128, 128, 0.5);
+    text-shadow: 2px 2px 5px rgba(255, 255, 255, 0.5);
     
     /* Optional Border Bottom */
     border-bottom: 4px solid #20b2aa;
+  }
+  h4 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-align: center;
+    letter-spacing: 3px;
+    padding: 10px 20px;
+    display: inline-block;
+    margin: 20px auto;
+    
+ 
+  
+    /* Text Shadow for Depth */
+    text-shadow: 2px 2px 5px rgba(255, 255, 255, 0.5);
+    
+    /* Optional Border Bottom 
+    border-bottom: 4px solid #20b2aa;*/
   }
  body, html {
   margin: 0;
