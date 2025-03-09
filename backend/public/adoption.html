@@ -9,9 +9,10 @@
 </head>
 <body>
   <div class="container">
+    
     <h1>Complete Your Adoption Application</h1>
     <p class="form-description">You're one step closer to bringing your new pet home! Please complete this application form to continue the adoption process.</p>
-    
+
     <!-- Selected Pet Summary -->
     <div class="pet-summary">
       <div class="pet-image">
@@ -21,10 +22,10 @@
         <h2 id="pet-name"></h2>
         <p id="pet-type"></p>
         <p id="pet-age"></p>
-        <p id="pet-id"></p>
+        
       </div>
     </div>
-    
+
     <form id="adoptionForm">
       <!-- Personal Information Section -->
       <div class="form-section">
@@ -39,7 +40,7 @@
             <input type="text" id="lastName" name="lastName" required>
           </div>
         </div>
-        
+
         <div class="form-row">
           <div class="form-group">
             <label for="email" class="required">Email</label>
@@ -50,14 +51,14 @@
             <input type="tel" id="phone" name="phone" required>
           </div>
         </div>
-        
+
         <div class="form-row">
           <div class="form-group">
             <label for="address" class="required">Street Address</label>
             <input type="text" id="address" name="address" required>
           </div>
         </div>
-        
+
         <div class="form-row">
           <div class="form-group">
             <label for="city" class="required">City</label>
@@ -73,16 +74,17 @@
           </div>
         </div>
       </div>
-      
+
       <div class="btn-container">
+        <button type="button" onclick="history.back()" class="btn">Back</button>
         <button type="submit" class="btn">Submit Application</button>
+        <a href="home.html" class="home-icon" style="font-size: 24px; text-decoration: none;">🏠︎</a>
+        </div>
       </div>
     </form>
   </div>
 
   <script src="assets/adoption.js"></script>
   <script src="assets/alert.js"></script>
-
-
 </body>
 </html>

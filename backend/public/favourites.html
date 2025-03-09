@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Favorite Pets</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/favourite.css">
+    <link rel="stylesheet" href="css/alert.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>Your Favorite Pets</h1>
+            <p>View and manage your collection of adorable animal companions</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="controls">
+            <div class="filter-container">
+                <label for="pet-filter">Filter by pet type:</label>
+                <select id="pet-filter">
+                    <option value="all">All Pets</option>
+                    <option value="dog">Dogs</option>
+                    <option value="cat">Cats</option>
+                    <option value="bird">Birds</option>
+                    <option value="fish">Fish</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="Search pets...">
+            </div>
+        </div>
+
+        <div id="loading" class="loading-container">
+            <div class="loading-spinner"></div>
+            <p>Loading your favorite pets...</p>
+        </div>
+
+        <div id="empty-state" class="empty-state" style="display: none;">
+            <i class="fas fa-heart-broken"></i>
+            <h3>No favorite pets found</h3>
+            <p>Add some pets to your favorites to see them here!</p>
+            <a href="Home.html"><button class="btn btn-primary">Discover Pets</button></a>
+        </div>
+
+        <div id="pets-grid" class="pets-grid"></div>
+    </main>
+
+    <div id="notification" class="notification">
+        <p id="notification-message"></p>
+    </div>
+
+    <script src="assets/favourite.js"></script>
+    <script src="assets/alert.js"></script>
+</body>
+</html>

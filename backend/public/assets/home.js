@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         console.log('User data:', data);
 
         if (data.username) {
+            sessionStorage.setItem('username', data.username); // Ensure sessionStorage is used
             usernameDisplay.innerHTML = `${data.username} <i class="ri-arrow-down-s-line" id="dropdown-arrow"></i>`;
             document.getElementById('user-info').style.display = 'block';
 
@@ -21,11 +22,13 @@ document.addEventListener('DOMContentLoaded', async function() {
 
             createDropdown();
         } else {
+            sessionStorage.removeItem('username'); // Clear session if no user data
             usernameDisplay.textContent = '';
             loginBtn.style.display = 'block'; // Show login button when user is not logged in
         }
     } catch (error) {
         console.error('Error fetching user:', error);
+        sessionStorage.removeItem('username'); // Clear session on error too
         usernameDisplay.textContent = '';
         loginBtn.style.display = 'block'; // Ensure login button shows on error
     }
@@ -36,6 +39,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         dropdown.innerHTML = `
             <ul>
                 <li><a href="profile.html">Profile</a></li>
+                <li><a href="notifications.html">Notifications</a></li>
                 <li><a href="favourites.html">Favourites</a></li>
                 <li id="logout-btn">Logout</li>
             </ul>
@@ -53,7 +57,8 @@ document.addEventListener('DOMContentLoaded', async function() {
                 const response = await fetch('/logout', { method: 'POST' });
                 const data = await response.json();
                 if (data.message === 'Logout successful') {
-                    window.location.reload();
+                    sessionStorage.removeItem('username'); // Clear session on logout
+                    window.location.href = 'home.html'; // Redirect to home after logout
                 }
             } catch (error) {
                 console.error('Error logging out:', error);
@@ -200,8 +205,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             const petType = encodeURIComponent(card.getAttribute('data-type')); 
             const petDescription = encodeURIComponent(card.getAttribute('data-description'));
     
-            window.location.href = `pet_details.html?name=${petName}&image=${petImage}&breed=${petBreed}&age=${petAge}&type=${petType}&description=${petDescription}`; // <-- Add type here
+            window.location.href = `pet_details.html?name=${petName}&image=${petImage}&breed=${petBreed}&age=${petAge}&type=${petType}&description=${petDescription}`;
         }
     });
-    
 });

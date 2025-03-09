@@ -1,16 +1,16 @@
 document.addEventListener("DOMContentLoaded", function () {
   const signUpForm = document.getElementById("sign-up-form");
   const signInForm = document.getElementById("sign-in-form");
-  var overlay = document.getElementById("overlay");
+  const overlay = document.getElementById("overlay");
 
-  var openSignUpButton = document.getElementById("slide-left-button");
-  var openSignInButton = document.getElementById("slide-right-button");
+  const openSignUpButton = document.getElementById("slide-left-button");
+  const openSignInButton = document.getElementById("slide-right-button");
 
-  var leftText = document.getElementById("sign-in");
-  var rightText = document.getElementById("sign-up");
+  const leftText = document.getElementById("sign-in");
+  const rightText = document.getElementById("sign-up");
 
-  var accountForm = document.getElementById("sign-in-info");
-  var signinForm = document.getElementById("sign-up-info");
+  const accountForm = document.getElementById("sign-in-info");
+  const signinForm = document.getElementById("sign-up-info");
 
   // Validate email format
   function isValidEmail(email) {
@@ -72,12 +72,11 @@ document.addEventListener("DOMContentLoaded", function () {
       const data = await response.json();
       if (response.ok) {
         showAlert("Registration successful! Redirecting to login...","success");
+
         signUpForm.reset();
-        
-        // Automatically switch to login page
-        openSignIn();
+        setTimeout(() => openSignIn(), 1500); // Automatically switch to login form
       } else {
-        showAlert(data.error,"error");
+        showAlert(data.error, "error");
       }
     } catch (error) {
       console.error("Error:", error);
@@ -123,12 +122,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
       const data = await response.json();
       if (response.ok) {
-        // Assuming the server returns a success message and possibly a token
-        
+        console.log('Username set in session:', data.username);
+        sessionStorage.setItem('username', data.username); // Store username in session
+        console.log('Session storage:', sessionStorage.getItem('username'));
+
         signInForm.reset();
         window.location.href = "home.html";  // Redirect to home page
       } else {
-        showAlert(data.error,"error");
+        showAlert(data.error, "error");
       }
     } catch (error) {
       console.error("Error:", error);
@@ -136,6 +137,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
+  // Slide animation for sign up form
   openSignUp = () => {
     leftText.classList.remove("overlay-text-left-animation-out");
     overlay.classList.remove("open-sign-in");
@@ -147,11 +149,12 @@ document.addEventListener("DOMContentLoaded", function () {
     setTimeout(() => {
       accountForm.style.display = "none";
     }, 700);
- setTimeout(() => {
+    setTimeout(() => {
       signinForm.style.display = "flex";
     }, 200);
   };
 
+  // Slide animation for sign in form
   openSignIn = () => {
     rightText.classList.remove("overlay-text-right-animation-out");
     overlay.classList.remove("open-sign-up");
