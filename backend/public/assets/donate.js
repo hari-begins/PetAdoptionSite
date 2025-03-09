@@ -48,6 +48,6 @@ document.getElementById('donate-form').addEventListener('submit', async function
         
     } catch (error) {
         console.error('Error:', error);
-        alert('Error adding pet. Please try again.');
+        showAlert('Error adding pet. Please try again.',"error");
     }
 });
