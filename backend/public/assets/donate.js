@@ -1,53 +1,109 @@
- // File upload preview
- document.getElementById('imageUpload').addEventListener('change', function(event) {
-    const fileNameElement = document.getElementById('file-name');
-    const filePreview = document.getElementById('file-preview');
-    const previewImage = document.getElementById('preview-image');
-    
+// DOM elements
+const donateForm = document.getElementById('donate-form');
+const imageUpload = document.getElementById('imageUpload');
+const fileNameDisplay = document.getElementById('file-name');
+const filePreview = document.getElementById('file-preview');
+const previewImage = document.getElementById('preview-image');
+
+// Show file name and preview when a file is selected
+imageUpload.addEventListener('change', function() {
     if (this.files && this.files[0]) {
-        const fileName = this.files[0].name;
-        fileNameElement.textContent = fileName;
+        // Display file name
+        fileNameDisplay.textContent = this.files[0].name;
         
+        // Show image preview
         const reader = new FileReader();
         reader.onload = function(e) {
             previewImage.src = e.target.result;
             filePreview.style.display = 'block';
-        }
+        };
         reader.readAsDataURL(this.files[0]);
     } else {
-        fileNameElement.textContent = 'Choose a file...';
+        fileNameDisplay.textContent = 'Choose a file...';
         filePreview.style.display = 'none';
     }
 });
 
-// Form submission
-document.getElementById('donate-form').addEventListener('submit', async function(event) {
-    event.preventDefault();
-    const formData = new FormData(this);
-    const imageFile = document.getElementById('imageUpload').files[0];
-    const petData = Object.fromEntries(formData.entries());
+// Handle form submission
+donateForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    // Validate form before submission
+    if (!validateForm()) return;
     
     try {
-        // Simulate image upload
-        // In a real application, this would be an actual API call
-        console.log('Uploading image:', imageFile.name);
+        // First upload the image
+        const imageFile = document.getElementById('imageUpload').files[0];
+        const formData = new FormData();
+        formData.append('image', imageFile);
         
-        // Simulate API response
-        setTimeout(() => {
+        // Upload the image first
+        const uploadResponse = await fetch('/upload', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (!uploadResponse.ok) {
+            const errorData = await uploadResponse.json();
+            throw new Error(errorData.error || 'Failed to upload image');
+        }
+        
+        // Get the image URL from the response
+        const imageUrl = await uploadResponse.json();
+        
+        // Then submit the pet data with the image URL
+        const petData = {
+            name: document.getElementById('name').value,
+            age: parseInt(document.getElementById('age').value),
+            breed: document.getElementById('breed').value,
+            type: document.getElementById('type').value,
+            imageUrl: imageUrl // Use the returned URL from the image upload
+        };
+        
+        const petResponse = await fetch('/api/pets', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(petData)
+        });
+        
+        const result = await petResponse.json();
+        
+        if (petResponse.ok) {
             // Show success message
-            document.getElementById('success-message').style.display = 'block';
-            
-            // Reset the form after a delay
-            setTimeout(() => {
-                document.getElementById('donate-form').reset();
-                document.getElementById('file-name').textContent = 'Choose a file...';
-                document.getElementById('file-preview').style.display = 'none';
-                document.getElementById('success-message').style.display = 'none';
-            }, 3000);
-        }, 1500);
-        
+            showAlert('Pet donated successfully!', 'success');
+            // Reset form
+            donateForm.reset();
+            filePreview.style.display = 'none';
+            fileNameDisplay.textContent = 'Choose a file...';
+        } else {
+            // Show error message
+            showAlert(result.error || 'Failed to donate pet', 'error');
+        }
     } catch (error) {
         console.error('Error:', error);
-        showAlert('Error adding pet. Please try again.',"error");
+        showAlert(error.message || 'An error occurred. Please try again.', 'error');
     }
 });
+
+// Function to validate form
+function validateForm() {
+    const name = document.getElementById('name').value;
+    const age = document.getElementById('age').value;
+    const breed = document.getElementById('breed').value;
+    const type = document.getElementById('type').value;
+    const image = document.getElementById('imageUpload').files[0];
+    
+    if (!name || !age || !breed || !type || !image) {
+        showAlert('Please fill in all fields and upload an image', 'error');
+        return false;
+    }
+    
+    if (age <= 0) {
+        showAlert('Age must be a positive number', 'error');
+        return false;
+    }
+    
+    return true;
+}

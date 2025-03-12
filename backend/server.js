@@ -6,15 +6,17 @@ const multer = require("multer");
 const path = require("path");
 const session = require('express-session');
 const MongoStore = require('connect-mongo');
+const userRoutes = require('./routes/userRoutes');
+const User = require('./models/User');
 
 // Set up storage for uploaded images
 const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, 'public/images'); // Save images to the public/images folder
-    },
-    filename: function (req, file, cb) {
-        cb(null, Date.now() + path.extname(file.originalname)); // Append timestamp to the original file name
-    }
+  destination: function (req, file, cb) {
+      cb(null, 'public/images'); // Save images to the public/images folder
+  },
+  filename: function (req, file, cb) {
+      cb(null, Date.now() + path.extname(file.originalname)); // Append timestamp to the original file name
+  }
 });
 
 const upload = multer({ storage: storage });
@@ -40,15 +42,15 @@ app.use(session({
 
 // API Route for Image Upload
 app.post('/upload', upload.single('image'), (req, res) => {
-    console.log('File received:', req.file); // Log the received file
-    if (!req.file) {
-        console.error('No file uploaded.'); // Log error if no file is uploaded
-        return res.status(400).json({ error: "No file uploaded." });
-    }
+  console.log('File received:', req.file); // Log the received file
+  if (!req.file) {
+      console.error('No file uploaded.'); // Log error if no file is uploaded
+      return res.status(400).json({ error: "No file uploaded." });
+  }
 
-    console.log('File received:', req.file); // Log the received file
+  console.log('File received:', req.file); // Log the received file
 
-    res.json(`/images/${req.file.filename}`); // Return the image URL
+  res.json(`/images/${req.file.filename}`); // Return the image URL
 });
 
 // MongoDB Connection
@@ -58,20 +60,16 @@ mongoose.connect('mongodb://localhost:27017/pet_adoption')
   })
   .catch(err => console.error('MongoDB connection error:', err));
 
-// User Schema
-const UserSchema = new mongoose.Schema({
-  name: String,
-  email: String,
-  password: String,
-});
-const User = mongoose.model("User", UserSchema);
+  app.use('/api', userRoutes);
+
+
 
 // Pet Schema
 const PetSchema = new mongoose.Schema({
   name: String,
   age: Number,
   breed: String,
-  type: String, // 'cat' or 'dog'
+  type: String, 
   imageUrl: String
 });
 const Pet = mongoose.model("Pet", PetSchema);
@@ -97,10 +95,11 @@ app.get("/api/pets", async (req, res) => {
   }
 });
 
+
 // API Route for User Registration
 app.post("/register", async (req, res) => {
   const { name, email, password } = req.body;
-
+  console.log(req.body);
   try {
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -113,6 +112,7 @@ app.post("/register", async (req, res) => {
 
     res.status(201).json({ message: "User registered successfully!" });
   } catch (error) {
+    console.error('Error saving user:', error);
     res.status(500).json({ error: "Server error" });
   }
 });
@@ -131,24 +131,24 @@ app.post("/login", async (req, res) => {
     if (!isMatch) {
       return res.status(400).json({ error: "Invalid credentials" });
     }
-
-    req.session.user = { name: user.name, email: user.email }; // Save user info in session
-    res.json({ message: "Login successful!", username: user.name });
+    req.session.user = { id: user._id, name: user.name, email: user.email }; // Save user info in session
+    res.json({ message: "Login successful!", username: user.name, userId: user._id});
 
   } catch (error) {
     res.status(500).json({ error: "Server error" });
   }
 });
 
-// API Route to get logged-in user
 app.get('/get-user', (req, res) => {
   if (req.session.user) {
-    res.json({ username: req.session.user.name });
+    res.json({ 
+      username: req.session.user.name,
+      userId: req.session.user.id  
+    });
   } else {
-    res.json({ username: null });
+    res.json({ username: null, userId: null });
   }
 });
-
 // API Route for User Logout
 app.post('/logout', (req, res) => {
   req.session.destroy(err => {

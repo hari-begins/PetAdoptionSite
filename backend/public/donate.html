@@ -31,10 +31,15 @@
                 <option value="bird">Bird</option>
             </select>
 
-
-
-            <label for="imageUpload">Upload Image:</label>
-            <input type="file" id="imageUpload" name="imageUpload" accept="image/*" required>
+            <div class="file-upload-container">
+                <label for="imageUpload">Upload Image:</label>
+                <input type="file" id="imageUpload" name="imageUpload" accept="image/*" required>
+                <div id="file-name">Choose a file...</div>
+                
+                <div id="file-preview" style="display: none;">
+                    <img id="preview-image" alt="Preview">
+                </div>
+            </div>
 
             <button type="submit">Donate Pet</button>
         </form>

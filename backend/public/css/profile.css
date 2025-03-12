@@ -1,0 +1,250 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Arial', sans-serif;
+  }
+  
+  body {
+    background-color: #f5f5f5;
+    color: #333;
+    line-height: 1.6;
+  }
+  
+  .container {
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 20px;
+  }
+  
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 30px;
+  }
+  
+  .logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #444;
+  }
+  
+  .profile-container {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 30px;
+    transition: transform 0.3s ease;
+  }
+  
+  .profile-container:hover {
+    transform: translateY(-5px);
+  }
+  
+  .profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  
+  .profile-title {
+    font-size: 24px;
+    color: #444;
+    border-bottom: 2px solid #3498db;
+    display: inline-block;
+    padding-bottom: 5px;
+  }
+  
+  .edit-btn {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  
+  .edit-btn:hover {
+    background-color: #2980b9;
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+    position: relative;
+  }
+  
+  .photo-upload-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 30px;
+  }
+  
+  .profile-photo {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background-color: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 15px;
+    overflow: hidden;
+    border: 3px solid #e0e0e0;
+    transition: border-color 0.3s;
+  }
+  
+  .profile-photo:hover {
+    border-color: #3498db;
+  }
+  
+  .profile-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .profile-photo-placeholder {
+    color: #999;
+    font-size: 14px;
+  }
+  
+  .photo-upload-btn {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    display: none; /* Initially hidden, shown when edit mode */
+  }
+  
+  .photo-upload-btn:hover {
+    background-color: #2980b9;
+  }
+  
+  .photo-upload-input {
+    display: none;
+  }
+  
+  /* Floating label style */
+  .form-group label {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    color: #999;
+    font-size: 16px;
+    transition: all 0.2s ease;
+    pointer-events: none;
+    background-color: white;
+    padding: 0 5px;
+  }
+  
+  .form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+  }
+  
+  /* When input is focused or has value */
+  .form-group input:focus,
+  .form-group input.has-value {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+  }
+  
+  .form-group input:focus + label,
+  .form-group input.has-value + label {
+    top: -10px;
+    left: 10px;
+    font-size: 12px;
+    color: #3498db;
+    font-weight: bold;
+  }
+  
+  .action-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 30px;
+  }
+  
+  .update-btn, .back-btn {
+    padding: 12px 24px;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+  .update-btn {
+    background-color: #3498db;
+    color: white;
+    border: none;
+  }
+  
+  .update-btn:hover {
+    background-color: #2980b9;
+    transform: scale(1.05);
+  }
+  
+  .back-btn {
+    background-color: white;
+    color: #444;
+    border: 1px solid #ddd;
+  }
+  
+  .back-btn:hover {
+    background-color: #f5f5f5;
+  }
+  
+  /* Read-only mode styling */
+  .read-only-value {
+    padding: 12px;
+    background-color: #f9f9f9;
+    border-radius: 4px;
+    margin-top: 8px;
+    font-weight: normal;
+  }
+  
+  .form-group.read-only label {
+    position: static;
+    display: block;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 5px;
+    font-size: 14px;
+  }
+  
+  @media (max-width: 768px) {
+    .container {
+      padding: 10px;
+    }
+    
+    .profile-container {
+      padding: 20px;
+    }
+    
+    .action-buttons {
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .update-btn, .back-btn {
+      width: 100%;
+    }
+    
+    .profile-photo {
+      width: 120px;
+      height: 120px;
+    }
+  }
