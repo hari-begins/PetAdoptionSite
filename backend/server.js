@@ -12,7 +12,7 @@ const User = require('./models/User');
 // Set up storage for uploaded images
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-      cb(null, 'public/images'); // Save images to the public/images folder
+      cb(null, 'public/images'); // Save images to the public/uploads folder
   },
   filename: function (req, file, cb) {
       cb(null, Date.now() + path.extname(file.originalname)); // Append timestamp to the original file name
