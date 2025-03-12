@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pet Adoption Profile</title>
+  <link rel="stylesheet" href="css/alert.css"> 
+  <link rel="stylesheet" href="css/profile.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">FURRY TALES</div>
+    </header>
+    
+    <div class="profile-container">
+      <div class="profile-header">
+        <h1 class="profile-title">Profile</h1>
+        <button class="edit-btn" id="editBtn">Edit</button>
+      </div>
+      
+      <!-- Edit mode form -->
+      <form id="profileForm" style="display: none;">
+        <!-- Profile photo upload -->
+        <div class="photo-upload-container">
+          <div class="profile-photo" id="profilePhotoPreview">
+            <div class="profile-photo-placeholder">No photo</div>
+          </div>
+          <button type="button" class="photo-upload-btn" id="photoUploadBtn">Change Photo</button>
+          <input type="file" id="photoUpload" class="photo-upload-input" accept="image/*">
+        </div>
+        
+        <div class="form-group">
+          <input type="text" id="usernameInput" name="username" required>
+          <label for="usernameInput">Username</label>
+        </div>
+        
+        <div class="form-group">
+          <input type="text" id="firstNameInput" name="firstName" required>
+          <label for="firstNameInput">First Name</label>
+        </div>
+        
+        <div class="form-group">
+          <input type="text" id="lastNameInput" name="lastName" required>
+          <label for="lastNameInput">Last Name</label>
+        </div>
+        
+        <div class="form-group">
+          <input type="tel" id="phoneInput" name="phone" required>
+          <label for="phoneInput">Phone Number</label>
+        </div>
+        
+        <div class="form-group">
+          <input type="email" id="emailInput" name="email" required>
+          <label for="emailInput">Email</label>
+        </div>
+        
+        <div class="action-buttons">
+          <button type="submit" class="update-btn" id="updateBtn">Update Profile</button>
+          <button type="button" class="back-btn" id="backBtn">Back</button>
+        </div>
+      </form>
+      
+      <!-- Read-only profile display -->
+      <div id="profileDisplay">
+        <!-- Profile photo display -->
+        <div class="photo-upload-container">
+          <div class="profile-photo" id="profilePhotoDisplay">
+            <div class="profile-photo-placeholder">No photo</div>
+          </div>
+        </div>
+        
+        <div class="form-group read-only">
+          <label>Username</label>
+          <div class="read-only-value" id="usernameDisplay"></div>
+        </div>
+        
+        <div class="form-group read-only">
+          <label>First Name</label>
+          <div class="read-only-value" id="firstNameDisplay"></div>
+        </div>
+        
+        <div class="form-group read-only">
+          <label>Last Name</label>
+          <div class="read-only-value" id="lastNameDisplay"></div>
+        </div>
+        
+        <div class="form-group read-only">
+          <label>Phone Number</label>
+          <div class="read-only-value" id="phoneDisplay"></div>
+        </div>
+        
+        <div class="form-group read-only">
+          <label>Email</label>
+          <div class="read-only-value" id="emailDisplay"></div>
+        </div>
+        
+        <div class="action-buttons">
+          <button type="button" class="back-btn" id="backBtnDisplay">Back</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="assets/alert.js"></script>
+  <script src="assets/profile.js"></script> 
+  
+</body>
+</html>

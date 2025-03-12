@@ -67,6 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password })
+        
       });
 
       const data = await response.json();
@@ -123,7 +124,10 @@ document.addEventListener("DOMContentLoaded", function () {
       const data = await response.json();
       if (response.ok) {
         console.log('Username set in session:', data.username);
+        console.log('userIdset in session:', data.userId);
+
         sessionStorage.setItem('username', data.username); // Store username in session
+        sessionStorage.setItem('userId', data.userId);
         console.log('Session storage:', sessionStorage.getItem('username'));
 
         signInForm.reset();

@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             document.getElementById('user-info').style.display = 'block';
 
             loginBtn.style.display = 'none'; // Hide login button when user is logged in
-            console.log(loginBtn); // See if this logs the button element
+            
 
             createDropdown();
         } else {

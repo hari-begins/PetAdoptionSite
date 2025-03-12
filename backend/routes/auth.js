@@ -15,7 +15,8 @@ router.post('/login', async (req, res) => {
         }
 
         // Return the username
-        res.json({ username: user.username });
+        res.json({ username: user.name });
+
     } catch (error) {
         res.status(500).json({ message: 'Server error' });
     }
