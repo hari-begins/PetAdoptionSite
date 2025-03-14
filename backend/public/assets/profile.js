@@ -1,3 +1,4 @@
+//profile.js
 document.addEventListener('DOMContentLoaded', function() {
     // Get DOM elements
     const profileForm = document.getElementById('profileForm');
@@ -5,7 +6,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const editBtn = document.getElementById('editBtn');
     const updateBtn = document.getElementById('updateBtn');
     const backBtn = document.getElementById('backBtn');
-    const backBtnDisplay = document.getElementById('backBtnDisplay');
+    const backBtnDisplay    = document.getElementById('backBtnDisplay');
     const photoUploadBtn = document.getElementById('photoUploadBtn');
     const photoUpload = document.getElementById('photoUpload');
     const profilePhotoPreview = document.getElementById('profilePhotoPreview');
@@ -25,26 +26,36 @@ document.addEventListener('DOMContentLoaded', function() {
     const phoneDisplay = document.getElementById('phoneDisplay');
     const emailDisplay = document.getElementById('emailDisplay');
     
-    // STEP 1: Fetch user data when page loads
     function loadUserData() {
-        // Fetch user data from the backend API
-        fetch('/api/user') // Adjust the endpoint as necessary
-
-            .then(response => response.json())
+        const userId = sessionStorage.getItem('userId');
+        
+        if (!userId) {
+            showAlert('No user ID found. Please log in.', 'error');
+            return;
+        }
+    
+        fetch(`/api/user/${userId}`) // Add userId to the request
+            .then(response => {
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        throw new Error('You must be logged in to view your profile');
+                    }
+                    throw new Error(`Error: ${response.status}`);
+                }
+                return response.json();
+            })
             .then(userData => {
-                // STEP 2: Display user data in read-only view
+                userData.username = userData.name;
                 displayUserData(userData);
-                
-                // STEP 3: Also populate the form inputs for when editing begins
                 populateFormInputs(userData);
-                
-                // Show success message on initial load
                 showAlert('Profile loaded successfully!', 'success');
             })
             .catch(error => {
                 showAlert('Error loading profile: ' + error.message, 'error');
+                console.error('Error details:', error);
             });
     }
+    
     
     // STEP 4: Function to display user data in read-only view
     function displayUserData(userData) {

@@ -60,7 +60,18 @@ mongoose.connect('mongodb://localhost:27017/pet_adoption')
   })
   .catch(err => console.error('MongoDB connection error:', err));
 
-  app.use('/api', userRoutes);
+  // Authentication middleware
+const authMiddleware = (req, res, next) => {
+  if (req.session && req.session.user) {
+    req.user = req.session.user; // Set req.user from session
+    next();
+  } else {
+    res.status(401).json({ error: 'Not authenticated' });
+  }
+};
+
+// Apply middleware to protected routes
+app.use('/api', authMiddleware, userRoutes);
 
 
 
