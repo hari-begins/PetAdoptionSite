@@ -43,13 +43,20 @@ donateForm.addEventListener('submit', async function(e) {
             body: formData
         });
         
+         // Check if the response is actually JSON
+        const contentType = uploadResponse.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+        throw new Error('Server did not return JSON response');
+        }
         if (!uploadResponse.ok) {
-            const errorData = await uploadResponse.json();
-            throw new Error(errorData.error || 'Failed to upload image');
+            const errorText = await uploadResponse.text();
+            console.error('Server error response:', errorText);
+            throw new Error('Failed to upload image');
         }
         
         // Get the image URL from the response
-        const imageUrl = await uploadResponse.json();
+        const responseData = await uploadResponse.json();
+        const imageUrl = responseData.imageUrl;
         
         // Then submit the pet data with the image URL
         const petData = {

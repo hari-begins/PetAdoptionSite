@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const editBtn = document.getElementById('editBtn');
     const updateBtn = document.getElementById('updateBtn');
     const backBtn = document.getElementById('backBtn');
-    const backBtnDisplay    = document.getElementById('backBtnDisplay');
+    const backBtnDisplay = document.getElementById('backBtnDisplay');
     const photoUploadBtn = document.getElementById('photoUploadBtn');
     const photoUpload = document.getElementById('photoUpload');
     const profilePhotoPreview = document.getElementById('profilePhotoPreview');
@@ -26,15 +26,19 @@ document.addEventListener('DOMContentLoaded', function() {
     const phoneDisplay = document.getElementById('phoneDisplay');
     const emailDisplay = document.getElementById('emailDisplay');
     
+    let userId;
+    
     function loadUserData() {
-        const userId = sessionStorage.getItem('userId');
-        
+        userId = sessionStorage.getItem('userId');
+        console.log('Retrieved userId from session:', userId);
         if (!userId) {
             showAlert('No user ID found. Please log in.', 'error');
             return;
         }
-    
-        fetch(`/api/user/${userId}`) // Add userId to the request
+        
+        // Use the correct URL path without /api prefix
+        console.log('Attempting to fetch from:', `/user/${userId}`);
+        fetch(`/user/${userId}`)
             .then(response => {
                 if (!response.ok) {
                     if (response.status === 401) {
@@ -56,10 +60,9 @@ document.addEventListener('DOMContentLoaded', function() {
             });
     }
     
-    
     // STEP 4: Function to display user data in read-only view
     function displayUserData(userData) {
-        usernameDisplay.textContent = userData.username || 'Not set';
+        usernameDisplay.textContent = userData.name || 'Not set';
         firstNameDisplay.textContent = userData.firstName || 'Not set';
         lastNameDisplay.textContent = userData.lastName || 'Not set';
         phoneDisplay.textContent = userData.phone || 'Not set';
@@ -69,7 +72,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (userData.profilePhoto) {
             profilePhotoDisplay.innerHTML = `<img src="${userData.profilePhoto}" alt="Profile Photo">`;
         } else {
-            profilePhotoDisplay.innerHTML = `<img src="images/user-icon.jpg" alt="Default User Icon">`;
+            profilePhotoDisplay.innerHTML = `<img src="/images/default-profile.jpg" alt="Default User Icon">`;
         }
     }
     
@@ -84,6 +87,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Set preview photo if available
         if (userData.profilePhoto) {
             profilePhotoPreview.innerHTML = `<img src="${userData.profilePhoto}" alt="Profile Photo">`;
+            profilePhotoPreview.dataset.imageData = userData.profilePhoto;
         }
         
         // Add has-value class to inputs that have values
@@ -134,24 +138,28 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // STEP 8: Gather updated user data
         const updatedUserData = {
-            username: usernameInput.value,
+            name: usernameInput.value,
             firstName: firstNameInput.value,
             lastName: lastNameInput.value,
             phone: phoneInput.value,
             email: emailInput.value,
-            profilePhoto: profilePhotoPreview.querySelector('img')?.src || null
+            profilePhoto: profilePhotoPreview.dataset.imageData || null
         };
         
         // STEP 9: Send updated user data to the backend API
-        fetch('/api/user', { // Adjust the endpoint as necessary
+        fetch(`/user/${userId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
             },
+            credentials: 'include', // Include cookies for session
             body: JSON.stringify(updatedUserData)
         })
         .then(response => {
             if (!response.ok) {
+                if (response.status === 401) {
+                    throw new Error('You must be logged in to update your profile');
+                }
                 throw new Error('Network response was not ok');
             }
             return response.json();
@@ -180,15 +188,31 @@ document.addEventListener('DOMContentLoaded', function() {
     photoUpload.addEventListener('change', function() {
         if (this.files && this.files[0]) {
             const reader = new FileReader();
+            const file = this.files[0];
+            
+            // Validate file type and size
+            if (!file.type.match('image.*')) {
+                showAlert('Please select an image file', 'error');
+                return;
+            }
+            
+            if (file.size > 5000000) { // 5MB limit
+                showAlert('Image size should be less than 5MB', 'error');
+                return;
+            }
             
             reader.onload = function(e) {
-                profilePhotoPreview.innerHTML = `<img src="${e.target.result}" alt="Profile Photo">`;
+                const imageData = e.target.result;
+                profilePhotoPreview.innerHTML = `<img src="${imageData}" alt="Profile Photo">`;
+                
+                // Store the image data to be sent with form submission
+                profilePhotoPreview.dataset.imageData = imageData;
                 
                 // Show success message for photo upload
                 showAlert('Photo uploaded successfully! Save to update your profile.', 'success');
             };
             
-            reader.readAsDataURL(this.files[0]);
+            reader.readAsDataURL(file);
         }
     });
     
@@ -238,6 +262,23 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
+    
+    // Add this function if it doesn't exist
+    function showAlert(message, type) {
+        // Create alert element if not already defined elsewhere
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type}`;
+        alert.innerHTML = message;
+        
+        // Add to document
+        const alertContainer = document.getElementById('alertContainer') || document.body;
+        alertContainer.appendChild(alert);
+        
+        // Remove after 3 seconds
+        setTimeout(() => {
+            alert.remove();
+        }, 3000);
+    }
     
     // Load user data when page initializes
     loadUserData();

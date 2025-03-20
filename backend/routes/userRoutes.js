@@ -1,27 +1,123 @@
-// userRoutes.js
 const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
 
-router.get('/user/:id', (req, res) => {
+// Get user by ID - No auth required
+router.get('/:id', (req, res) => {
     const userId = req.params.id;
-
+    
     if (!userId) {
         return res.status(400).json({ error: 'User ID is required' });
     }
-
+    
     User.findById(userId)
-        .then(user => res.json(user))
-        .catch(err => res.status(500).json({ error: 'Error fetching user data' }));
+        .then(user => {
+            if (!user) {
+                return res.status(404).json({ error: 'User not found' });
+            }
+            res.json(user);
+        })
+        .catch(err => {
+            console.error('Database error:', err);
+            res.status(500).json({ error: 'Error fetching user data' });
+        });
 });
-router.put('/user', (req, res) => {
-    if (!req.session || !req.session.userId) {
-        return res.status(400).json({ error: 'User not authenticated' });
+
+// Update user by ID - Requires auth
+router.put('/:id', (req, res) => {
+    // Check if user is authenticated using session
+    if (!req.session || !req.session.user || !req.session.user.id) {
+        return res.status(401).json({ error: 'User not authenticated' });
     }
-    const { name, firstName, lastName, phone, email } = req.body;
-    User.findByIdAndUpdate(req.session.userId, { name, firstName, lastName, phone, email }, { new: true })
-        .then(updatedUser => res.json(updatedUser))
-        .catch(err => res.status(500).json({ error: 'Error updating user data' }));
+    
+    const userId = req.params.id;
+    
+    // Ensure user can only update their own profile
+    if (req.session.user.id !== userId) {
+        return res.status(403).json({ error: 'Not authorized to update this profile' });
+    }
+    
+    const { name, firstName, lastName, phone, email, profilePhoto } = req.body;
+    
+    User.findByIdAndUpdate(
+        userId, 
+        { name, firstName, lastName, phone, email, profilePhoto }, 
+        { new: true }
+    )
+    .then(updatedUser => {
+        if (!updatedUser) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+        res.json(updatedUser);
+    })
+    .catch(err => {
+        console.error('Database error:', err);
+        res.status(500).json({ error: 'Error updating user data' });
+    });
+});
+
+module.exports = router;
+
+// Add user (registration)
+router.post('/', (req, res) => {
+    const { name, email, password } = req.body;
+    
+    // Basic validation
+    if (!name || !email || !password) {
+        return res.status(400).json({ error: 'Please provide all required fields' });
+    }
+    
+    // Check if user already exists
+    User.findOne({ email })
+        .then(existingUser => {
+            if (existingUser) {
+                return res.status(400).json({ error: 'User with this email already exists' });
+            }
+            
+            // Create new user
+            const newUser = new User({
+                name,
+                email,
+                password // Note: In a real app, you would hash this password
+            });
+            
+            // Save user to database
+            return newUser.save();
+        })
+        .then(user => {
+            res.status(201).json(user);
+        })
+        .catch(err => {
+            console.error('Database error:', err);
+            res.status(500).json({ error: 'Error creating user' });
+        });
+});
+
+// Delete user
+router.delete('/:id', (req, res) => {
+    const userId = req.params.id;
+    
+    // Check if user is authenticated
+    if (!req.user || !req.user.id) {
+        return res.status(401).json({ error: 'User not authenticated' });
+    }
+    
+    // Ensure user can only delete their own account (or admin check)
+    if (req.user.id !== userId) {
+        return res.status(403).json({ error: 'Not authorized to delete this account' });
+    }
+    
+    User.findByIdAndDelete(userId)
+        .then(deletedUser => {
+            if (!deletedUser) {
+                return res.status(404).json({ error: 'User not found' });
+            }
+            res.json({ message: 'User deleted successfully' });
+        })
+        .catch(err => {
+            console.error('Database error:', err);
+            res.status(500).json({ error: 'Error deleting user' });
+        });
 });
 
 module.exports = router;
