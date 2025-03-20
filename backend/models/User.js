@@ -26,7 +26,7 @@ const UserSchema = new mongoose.Schema({
   },
   profilePhoto: {
     type: String,
-    default: '/uploads/profile/default-profile.jpg'
+    default: '/images/default-profile.jpg'
   },
   createdAt: {
     type: Date,

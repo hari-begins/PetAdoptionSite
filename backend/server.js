@@ -12,7 +12,7 @@ const User = require('./models/User');
 // Set up storage for uploaded images
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-      cb(null, 'public/images'); // Save images to the public/uploads folder
+    cb(null, path.join(__dirname, 'public', 'images'));  // Save images to the public/images folder
   },
   filename: function (req, file, cb) {
       cb(null, Date.now() + path.extname(file.originalname)); // Append timestamp to the original file name
@@ -41,16 +41,29 @@ app.use(session({
 }));
 
 // API Route for Image Upload
-app.post('/upload', upload.single('image'), (req, res) => {
-  console.log('File received:', req.file); // Log the received file
-  if (!req.file) {
-      console.error('No file uploaded.'); // Log error if no file is uploaded
-      return res.status(400).json({ error: "No file uploaded." });
-  }
-
-  console.log('File received:', req.file); // Log the received file
-
-  res.json(`/images/${req.file.filename}`); // Return the image URL
+// Modify your upload route to include better error handling
+app.post('/upload', (req, res) => {
+  upload.single('image')(req, res, function(err) {
+    if (err) {
+      console.error('Multer error:', err);
+      return res.status(500).json({ error: err.message });
+    }
+    
+    if (!req.file) {
+      console.error('No file uploaded');
+      return res.status(400).json({ error: 'No file uploaded' });
+    }
+    
+    console.log('File received:', req.file);
+    
+    try {
+      // Return a proper JSON object with the URL
+      return res.status(200).json({ imageUrl: `/images/${req.file.filename}` });
+    } catch (error) {
+      console.error('Error sending response:', error);
+      return res.status(500).json({ error: 'Server error processing image' });
+    }
+  });
 });
 
 // MongoDB Connection
@@ -60,7 +73,7 @@ mongoose.connect('mongodb://localhost:27017/pet_adoption')
   })
   .catch(err => console.error('MongoDB connection error:', err));
 
-  // Authentication middleware
+// Authentication middleware
 const authMiddleware = (req, res, next) => {
   if (req.session && req.session.user) {
     req.user = req.session.user; // Set req.user from session
@@ -69,11 +82,6 @@ const authMiddleware = (req, res, next) => {
     res.status(401).json({ error: 'Not authenticated' });
   }
 };
-
-// Apply middleware to protected routes
-app.use('/api', authMiddleware, userRoutes);
-
-
 
 // Pet Schema
 const PetSchema = new mongoose.Schema({
@@ -85,17 +93,7 @@ const PetSchema = new mongoose.Schema({
 });
 const Pet = mongoose.model("Pet", PetSchema);
 
-app.post("/api/pets", async (req, res) => {
-  const { name, age, breed, type, imageUrl } = req.body;
-  const newPet = new Pet({ name, age, breed, type, imageUrl });
-  try {
-    await newPet.save();
-    res.status(201).json({ message: "Pet added successfully!" });
-  } catch (error) {
-    res.status(500).json({ error: "Server error" });
-  }
-});
-
+// Public route - no authentication required
 // API Route for Retrieving All Pets
 app.get("/api/pets", async (req, res) => {
   try {
@@ -106,6 +104,21 @@ app.get("/api/pets", async (req, res) => {
   }
 });
 
+// Protected routes below
+// Apply middleware to user routes
+app.use('/user', authMiddleware, userRoutes);
+
+// Protected route - requires authentication
+app.post("/api/pets", authMiddleware, async (req, res) => {
+  const { name, age, breed, type, imageUrl } = req.body;
+  const newPet = new Pet({ name, age, breed, type, imageUrl });
+  try {
+    await newPet.save();
+    res.status(201).json({ message: "Pet added successfully!" });
+  } catch (error) {
+    res.status(500).json({ error: "Server error" });
+  }
+});
 
 // API Route for User Registration
 app.post("/register", async (req, res) => {
@@ -160,6 +173,7 @@ app.get('/get-user', (req, res) => {
     res.json({ username: null, userId: null });
   }
 });
+
 // API Route for User Logout
 app.post('/logout', (req, res) => {
   req.session.destroy(err => {
