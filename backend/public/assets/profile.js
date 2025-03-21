@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 userData.username = userData.name;
                 displayUserData(userData);
                 populateFormInputs(userData);
-                showAlert('Profile loaded successfully!', 'success');
+                //showAlert('Profile loaded successfully!', 'success');
             })
             .catch(error => {
                 showAlert('Error loading profile: ' + error.message, 'error');
@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function() {
             displayUserData(data);
             
             // Show success message
-            showAlert('Profile updated successfully!', 'success');
+            showAlert('Profile updated', 'success');
             
             // Switch back to display view
             profileForm.style.display = 'none';
@@ -209,7 +209,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 profilePhotoPreview.dataset.imageData = imageData;
                 
                 // Show success message for photo upload
-                showAlert('Photo uploaded successfully! Save to update your profile.', 'success');
+                showAlert('Profile photo changed', 'success');
+                showAlert('Save to update your profile', 'success');
             };
             
             reader.readAsDataURL(file);
@@ -263,22 +264,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Add this function if it doesn't exist
-    function showAlert(message, type) {
-        // Create alert element if not already defined elsewhere
-        const alert = document.createElement('div');
-        alert.className = `alert alert-${type}`;
-        alert.innerHTML = message;
-        
-        // Add to document
-        const alertContainer = document.getElementById('alertContainer') || document.body;
-        alertContainer.appendChild(alert);
-        
-        // Remove after 3 seconds
-        setTimeout(() => {
-            alert.remove();
-        }, 3000);
-    }
+    
     
     // Load user data when page initializes
     loadUserData();

@@ -19,8 +19,16 @@ imageUpload.addEventListener('change', function() {
         };
         reader.readAsDataURL(this.files[0]);
     } else {
-        fileNameDisplay.textContent = 'Choose a file...';
+        fileNameDisplay.textContent = 'No file chosen';
         filePreview.style.display = 'none';
+    }
+});
+
+// Accessible keyboard handling for custom file upload button
+document.querySelector('.file-upload-button').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        document.getElementById('imageUpload').click();
     }
 });
 
@@ -30,6 +38,12 @@ donateForm.addEventListener('submit', async function(e) {
     
     // Validate form before submission
     if (!validateForm()) return;
+    
+    // Update button text during submission
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalButtonText = submitButton.innerHTML;
+    submitButton.innerHTML = '<span>Submitting...</span>';
+    submitButton.disabled = true;
     
     try {
         // First upload the image
@@ -43,10 +57,10 @@ donateForm.addEventListener('submit', async function(e) {
             body: formData
         });
         
-         // Check if the response is actually JSON
+        // Check if the response is actually JSON
         const contentType = uploadResponse.headers.get('content-type');
         if (!contentType || !contentType.includes('application/json')) {
-        throw new Error('Server did not return JSON response');
+            throw new Error('Server did not return JSON response');
         }
         if (!uploadResponse.ok) {
             const errorText = await uploadResponse.text();
@@ -83,7 +97,7 @@ donateForm.addEventListener('submit', async function(e) {
             // Reset form
             donateForm.reset();
             filePreview.style.display = 'none';
-            fileNameDisplay.textContent = 'Choose a file...';
+            fileNameDisplay.textContent = 'No file chosen';
         } else {
             // Show error message
             showAlert(result.error || 'Failed to donate pet', 'error');
@@ -91,6 +105,10 @@ donateForm.addEventListener('submit', async function(e) {
     } catch (error) {
         console.error('Error:', error);
         showAlert(error.message || 'An error occurred. Please try again.', 'error');
+    } finally {
+        // Restore button state
+        submitButton.innerHTML = originalButtonText;
+        submitButton.disabled = false;
     }
 });
 
@@ -101,9 +119,10 @@ function validateForm() {
     const breed = document.getElementById('breed').value;
     const type = document.getElementById('type').value;
     const image = document.getElementById('imageUpload').files[0];
+    const terms = document.getElementById('terms').checked;
     
     if (!name || !age || !breed || !type || !image) {
-        showAlert('Please fill in all fields and upload an image', 'error');
+        showAlert('Please fill in all required fields and upload an image', 'error');
         return false;
     }
     
@@ -112,5 +131,19 @@ function validateForm() {
         return false;
     }
     
+    if (!terms) {
+        showAlert('Please agree to the terms to continue', 'error');
+        return false;
+    }
+    
     return true;
+}
+
+// Function for showing alerts (assuming you have an alert.js file)
+// This is a fallback in case the external alert.js isn't loaded
+if (typeof showAlert !== 'function') {
+    window.showAlert = function(message, type) {
+        alert(message);
+        console.log(`${type} alert: ${message}`);
+    };
 }

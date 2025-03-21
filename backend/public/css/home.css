@@ -489,8 +489,8 @@ h1 {
   letter-spacing:-2px;	
   line-height:0px;
   margin: 27px 0;
-  text-shadow:0 3px 3px #c2bfbf;
-  color:#535050
+  text-shadow:0 3px 3px #000000;
+  color:#cdcdcd;
 
 }
 .ie h1 {
