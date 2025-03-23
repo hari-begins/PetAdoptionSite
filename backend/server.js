@@ -8,7 +8,9 @@ const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const userRoutes = require('./routes/userRoutes');
 const User = require('./models/User');
+const Pet = require('./models/Pet');
 const adoptionRoutes = require('./routes/adoptionRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 // Set up storage for uploaded images
 const storage = multer.diskStorage({
@@ -84,16 +86,6 @@ const authMiddleware = (req, res, next) => {
   }
 };
 
-// Pet Schema
-const PetSchema = new mongoose.Schema({
-  name: String,
-  age: Number,
-  breed: String,
-  type: String, 
-  imageUrl: String
-});
-const Pet = mongoose.model("Pet", PetSchema);
-
 // Public route - no authentication required
 // API Route for Retrieving All Pets
 app.get("/api/pets", async (req, res) => {
@@ -126,6 +118,8 @@ app.use('/user', authMiddleware, userRoutes);
 
 // Apply authMiddleware to adoption routes to ensure user is authenticated
 app.use('/api/adoptions', adoptionRoutes);
+
+app.use('/admin', adminRoutes);
 
 // Protected route - requires authentication
 app.post("/api/pets", authMiddleware, async (req, res) => {
@@ -163,21 +157,36 @@ app.post("/register", async (req, res) => {
 // API Route for User Login
 app.post("/login", async (req, res) => {
   const { email, password } = req.body;
-
+  
   try {
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(400).json({ error: "User not found" });
     }
-
+    
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(400).json({ error: "Invalid credentials" });
     }
-    req.session.user = { id: user._id, name: user.name, email: user.email }; // Save user info in session
-    res.json({ message: "Login successful!", username: user.name, userId: user._id});
-
+    
+    // Save user info in session including admin status
+    req.session.user = { 
+      id: user._id, 
+      name: user.name, 
+      email: user.email,
+      isAdmin: user.isAdmin 
+    };
+    
+    // Return admin status along with login response
+    res.json({ 
+      message: "Login successful!", 
+      username: user.name, 
+      userId: user._id,
+      isAdmin: user.isAdmin  // Include admin status in response
+    });
+    
   } catch (error) {
+    console.error("Login error:", error);
     res.status(500).json({ error: "Server error" });
   }
 });
