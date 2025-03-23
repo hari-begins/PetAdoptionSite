@@ -56,8 +56,6 @@ router.put('/:id', (req, res) => {
     });
 });
 
-module.exports = router;
-
 // Add user (registration)
 router.post('/', (req, res) => {
     const { name, email, password } = req.body;
@@ -119,5 +117,87 @@ router.delete('/:id', (req, res) => {
             res.status(500).json({ error: 'Error deleting user' });
         });
 });
+
+// Get current logged-in user (from session)
+router.get('/me', (req, res) => {
+    // Check if user is authenticated using session
+    if (!req.session || !req.session.user || !req.session.user.id) {
+        return res.status(401).json({ error: 'User not authenticated' });
+    }
+    
+    const userId = req.session.user.id;
+    
+    User.findById(userId)
+        .then(user => {
+            if (!user) {
+                return res.status(404).json({ error: 'User not found' });
+            }
+            // Return user data without sensitive information
+            const userData = {
+                id: user._id,
+                name: user.name,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                phone: user.phone,
+                profilePhoto: user.profilePhoto
+            };
+            res.json(userData);
+        })
+        .catch(err => {
+            console.error('Database error:', err);
+            res.status(500).json({ error: 'Error fetching user data' });
+        });
+});
+
+// Update user profile (simplified route for adoption page)
+router.put('/update-profile', (req, res) => {
+    // Check if user is authenticated using session
+    if (!req.session || !req.session.user || !req.session.user.id) {
+        return res.status(401).json({ error: 'User not authenticated' });
+    }
+    
+    const userId = req.session.user.id;
+    const { firstName, lastName, email, phone } = req.body;
+    
+    // Update only if values are provided
+    const updateData = {};
+    if (firstName) updateData.firstName = firstName;
+    if (lastName) updateData.lastName = lastName;
+    if (email) updateData.email = email;
+    if (phone) updateData.phone = phone;
+    
+    // Only update if there's data to update
+    if (Object.keys(updateData).length === 0) {
+        return res.json({ message: 'No updates required' });
+    }
+    
+    User.findByIdAndUpdate(
+        userId,
+        updateData,
+        { new: true }
+    )
+    .then(updatedUser => {
+        if (!updatedUser) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+        res.json({ 
+            message: 'Profile updated successfully',
+            user: {
+                id: updatedUser._id,
+                name: updatedUser.name,
+                firstName: updatedUser.firstName,
+                lastName: updatedUser.lastName,
+                email: updatedUser.email,
+                phone: updatedUser.phone
+            }
+        });
+    })
+    .catch(err => {
+        console.error('Database error:', err);
+        res.status(500).json({ error: 'Error updating user data' });
+    });
+});
+
 
 module.exports = router;

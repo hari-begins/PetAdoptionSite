@@ -198,6 +198,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.addEventListener('click', function(e) {
         const card = e.target.closest('.pet-card');
         if (card) {
+            const petId = encodeURIComponent(card.getAttribute('data-id'));
             const petName = encodeURIComponent(card.getAttribute('data-name'));
             const petImage = encodeURIComponent(card.getAttribute('data-image'));
             const petBreed = encodeURIComponent(card.getAttribute('data-breed'));
@@ -205,7 +206,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             const petType = encodeURIComponent(card.getAttribute('data-type')); 
             const petDescription = encodeURIComponent(card.getAttribute('data-description'));
     
-            window.location.href = `pet_details.html?name=${petName}&image=${petImage}&breed=${petBreed}&age=${petAge}&type=${petType}&description=${petDescription}`;
+            window.location.href = `pet_details.html?id=${petId}&name=${petName}&image=${petImage}&breed=${petBreed}&age=${petAge}&type=${petType}&description=${petDescription}`;
         }
     });
 });

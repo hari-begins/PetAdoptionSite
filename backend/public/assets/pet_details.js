@@ -1,5 +1,6 @@
 // Get the URL parameters
 const urlParams = new URLSearchParams(window.location.search);
+const petId = urlParams.get('id'); 
 const petName = urlParams.get('name');
 const petImage = urlParams.get('image');
 const petBreed = urlParams.get('breed');
@@ -7,6 +8,13 @@ const petAge = urlParams.get('age');
 const petType = urlParams.get('type');
 const petDescription = urlParams.get('description');
 
+// Debug output
+console.log('URL Parameters Debug:');
+console.log('Full URL:', window.location.href);
+console.log('petId:', petId);
+console.log('petName:', petName);
+console.log('petBreed:', petBreed);
+console.log('petAge:', petAge);
 console.log('Pet Type:', petType);
 
 // Set pet details dynamically
@@ -27,13 +35,14 @@ console.log('Username from localStorage:', username);
 
 // Add event listener for "Adopt Me" button
 adoptButton.addEventListener('click', (event) => {
-    if (!username || username === 'null') { // Added an extra check for 'null' string
+    if (!username || username === 'null') {
         console.log('User not logged in — redirecting to register.html');
         event.preventDefault();
         window.location.href = 'register.html';
     } else {
         console.log('User logged in:', username);
-        const adoptionUrl = `adoption.html?name=${encodeURIComponent(petName)}&image=${encodeURIComponent(petImage)}&breed=${encodeURIComponent(petBreed)}&age=${encodeURIComponent(petAge)}&description=${encodeURIComponent(petDescription)}`;
-        window.location.href = adoptionUrl; // Use direct redirect instead of button href
+        const adoptionUrl = `adoption.html?id=${encodeURIComponent(petId)}&name=${encodeURIComponent(petName)}&image=${encodeURIComponent(petImage)}&breed=${encodeURIComponent(petBreed)}&age=${encodeURIComponent(petAge)}&description=${encodeURIComponent(petDescription || '')}`;
+        console.log('Redirecting to:', adoptionUrl);
+        window.location.href = adoptionUrl;
     }
-});
+}); 
