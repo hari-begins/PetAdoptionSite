@@ -103,43 +103,51 @@ document.addEventListener("DOMContentLoaded", function () {
     return isValid;
   }
 
-  // Handle Login
-  signInForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
+// Handle Login
+signInForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
     
-    const email = signInForm.elements[0].value;
-    const password = signInForm.elements[1].value;
-
-    if (!validateSignIn(email, password)) {
-      return; // Stop submission if validation fails
-    }
-
-    try {
-      const response = await fetch("http://localhost:5000/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password })
-      });
-
-      const data = await response.json();
-      if (response.ok) {
-        console.log('Username set in session:', data.username);
-        console.log('userIdset in session:', data.userId);
-
-        sessionStorage.setItem('username', data.username); // Store username in session
-        sessionStorage.setItem('userId', data.userId);
-        console.log('Session storage:', sessionStorage.getItem('username'));
-
-        signInForm.reset();
-        window.location.href = "home.html";  // Redirect to home page
+  const email = signInForm.elements[0].value;
+  const password = signInForm.elements[1].value;
+  
+  if (!validateSignIn(email, password)) {
+    return; // Stop submission if validation fails
+  }
+  
+  try {
+    const response = await fetch("http://localhost:5000/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    
+    const data = await response.json();
+    if (response.ok) {
+      console.log('Username set in session:', data.username);
+      console.log('userId set in session:', data.userId);
+      
+      // Store user data in session storage
+      sessionStorage.setItem('username', data.username);
+      sessionStorage.setItem('userId', data.userId);
+      sessionStorage.setItem('isAdmin', data.isAdmin); // Store admin status
+      console.log('Session storage:', sessionStorage.getItem('username'));
+      
+      signInForm.reset();
+      
+      // Redirect based on admin status
+      if (data.isAdmin) {
+        window.location.href = "/admin/dashboard.html"; // Redirect to admin dashboard
       } else {
-        showAlert(data.error, "error");
+        window.location.href = "home.html"; // Redirect to regular home page
       }
-    } catch (error) {
-      console.error("Error:", error);
-      showAlert("Something went wrong. Please try again.","info");
+    } else {
+      showAlert(data.error, "error");
     }
-  });
+  } catch (error) {
+    console.error("Error:", error);
+    showAlert("Something went wrong. Please try again.", "info");
+  }
+});
 
   // Slide animation for sign up form
   openSignUp = () => {

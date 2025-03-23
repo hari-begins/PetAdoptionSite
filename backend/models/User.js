@@ -28,6 +28,10 @@ const UserSchema = new mongoose.Schema({
     type: String,
     default: '/images/default-profile.jpg'
   },
+  isAdmin: {
+    type: Boolean,
+    default: false
+  },
   createdAt: {
     type: Date,
     default: Date.now
