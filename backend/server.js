@@ -8,6 +8,7 @@ const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const userRoutes = require('./routes/userRoutes');
 const User = require('./models/User');
+const adoptionRoutes = require('./routes/adoptionRoutes');
 
 // Set up storage for uploaded images
 const storage = multer.diskStorage({
@@ -104,9 +105,27 @@ app.get("/api/pets", async (req, res) => {
   }
 });
 
+// Add this new route to get current user data
+app.get("/api/users/me", authMiddleware, async (req, res) => {
+  try {
+    // req.user should be set by authMiddleware
+    const user = await User.findById(req.user.id).select('-password');
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+    res.json(user);
+  } catch (error) {
+    console.error('Error fetching user data:', error);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
 // Protected routes below
 // Apply middleware to user routes
 app.use('/user', authMiddleware, userRoutes);
+
+// Apply authMiddleware to adoption routes to ensure user is authenticated
+app.use('/api/adoptions', adoptionRoutes);
 
 // Protected route - requires authentication
 app.post("/api/pets", authMiddleware, async (req, res) => {
