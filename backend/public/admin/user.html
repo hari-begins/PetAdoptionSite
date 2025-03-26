@@ -1,0 +1,92 @@
+<!-- views/users.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Furry Tales - Users</title>
+  <link rel="stylesheet" href="css/user.css">
+  <link rel="stylesheet" href="../css/alert.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="logo">
+        <img src="assets/paws.png" alt="furry-tales-logo">
+        <h2>Furry Tales</h2>
+        <p>Admin Portal</p>
+      </div>
+      
+      <ul class="nav-menu">
+        <li><a href="/dashboard"><i class="icon-dashboard"></i> Dashboard</a></li>
+        <li><a href="/pets"><i class="icon-pets"></i> Pets</a></li>
+        <li><a href="/adoptions"><i class="icon-adoptions"></i> Adoptions</a></li>
+        <li class="active"><a href="/users"><i class="icon-users"></i> Users</a></li>
+        <li><a href="/settings"><i class="icon-settings"></i> Settings</a></li>
+        <li><a href="/reports"><i class="icon-reports"></i> Reports</a></li>
+        <li><a href="/logout"><i class="icon-logout"></i> Logout</a></li>
+      </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <h1>Users</h1>
+
+      <!-- Search Box -->
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search users...">
+      </div>
+
+      <!-- Users Table -->
+      <div class="table-container">
+        <table id="usersTable">
+          <thead>
+            <tr>
+              <th>Profile Photo</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>User ID</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (users && users.length > 0) { %>
+              <% users.forEach(user => { %>
+                <tr class="user-row">
+                  <td>
+                    <% if (user.profilePhoto) { %>
+                      <img src="<%= user.profilePhoto %>" alt="<%= user.name %>'s profile" class="profile-photo">
+                    <% } else { %>
+                      <div class="profile-placeholder"><%= user.name.charAt(0).toUpperCase() %></div>
+                    <% } %>
+                  </td>
+                  <td class="user-name"><%= user.name %></td>
+                  <td class="user-email"><%= user.email %></td>
+                  <td class="user-id"><%= user._id %></td>
+                  <td class="actions">
+                    <a href="/users/<%= user._id %>/view" class="btn view-btn">View</a>
+                    <a href="/users/<%= user._id %>/edit" class="btn edit-btn">Edit</a>
+                    <button class="btn delete-btn" data-user-id="<%= user._id %>">Delete</button>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="no-data">No users found</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="user-count">
+        Total Users: <span id="userCount"><%= users.length %></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/users.js"></script>
+  <script src="../assets/alert.js"></script>
+</body>
+</html>

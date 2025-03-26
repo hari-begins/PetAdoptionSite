@@ -99,3 +99,63 @@
         margin-bottom: 15px;
     }
 }
+
+#searchContainer {
+    width: 250px;
+}
+
+#searchContainer .input-group {
+    position: relative;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    height: 38px;
+    background-color: white;
+    display: flex;
+    align-items: center;
+}
+
+#searchInput {
+    border: none;
+    flex-grow: 1;
+    height: 100%;
+    padding: 0 40px 0 12px;
+    font-size: 14px;
+    background: transparent;
+    color: #333;
+}
+
+#searchInput:focus {
+    outline: none;
+}
+
+#searchInput::placeholder {
+    color: #a0a0a0;
+}
+
+#searchButton {
+    position: absolute;
+    right: 5px; /* Adjusted to move closer to the right edge */
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    width: 30px; /* Explicit width to control positioning */
+    height: 100%; /* Full height of the input group */
+}
+
+#searchButton i {
+    color: #a0a0a0;
+    font-size: 16px;
+    margin: 0; /* Remove any default margins */
+    position: absolute; /* Precise positioning */
+    right: 0; /* Align to the right of the button */
+}
+
+#clearSearch {
+    display: none;
+}
