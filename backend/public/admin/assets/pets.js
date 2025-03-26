@@ -1,6 +1,7 @@
 let currentPage = 1;
 let petIdToDelete = null;
-let debugMode = false;
+let debugMode = true;
+
 let allPets = []; // Added to store all pets for filtering/searching
 
 // Load pets when page loads
@@ -211,11 +212,9 @@ function setupSearch() {
                 <div class="input-group">
                     <input type="text" id="searchInput" class="form-control" placeholder="Search pets...">
                     <button class="btn btn-primary" id="searchButton" type="button">
-                        <i class="fas fa-search"></i> Search
+                        <i class="fas fa-search"></i>
                     </button>
-                    <button class="btn btn-secondary" id="clearSearch" type="button">
-                        <i class="fas fa-times"></i> Clear
-                    </button>
+                    
                 </div>
             </div>
         `);
@@ -286,6 +285,8 @@ function filterPets(query) {
 
 // Function to render pets on the page
 function renderPets(pets) {
+    // Add this at the start of renderPets function
+    console.log('Attempting to render pets:', pets);
     const container = $('#petsContainer');
     container.empty();
     
@@ -320,8 +321,24 @@ function renderPets(pets) {
             return;
         }
         
-        // Fix image path by adding '../' to imageUrl if it exists
-        const imagePath = pet.imageUrl ? '../' + pet.imageUrl : 'assets/paws.png';
+        // Handle image path correctly based on your folder structure
+        let imagePath;
+        if (pet.imageUrl) {
+            // If imageUrl already starts with 'images/', add just one level up
+            if (pet.imageUrl.startsWith('images/')) {
+                imagePath = '../' + pet.imageUrl;
+            }
+            // If it contains the full path like '/images/cat1.jpg'
+            else if (pet.imageUrl.startsWith('/images/')) {
+                imagePath = '..' + pet.imageUrl;
+            }
+            // For any other format
+            else {
+                imagePath = '../images/' + pet.imageUrl.replace(/^images\//, '');
+            }
+        } else {
+            imagePath = 'assets/paws.png';
+        }
         
         container.append(`
             <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
@@ -337,20 +354,25 @@ function renderPets(pets) {
                     </div>
                     <div class="card-footer">
                         <div class="d-flex justify-content-between">
-                            <button class="btn btn-sm btn-info" onclick="viewPetDetails('${pet._id}')">View</button>
-                            <button class="btn btn-sm btn-primary" onclick="editPet('${pet._id}')">Edit</button>
-                            <button class="btn btn-sm btn-danger" onclick="confirmDelete('${pet._id}')">Delete</button>
+                            <button class="btn btn-sm btn-info" onclick="viewPetDetails('${pet._id}')"><i class="fas fa-eye"></i></button>
+                            <button class="btn btn-sm btn-primary" onclick="editPet('${pet._id}')"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-danger" onclick="confirmDelete('${pet._id}')"><i class="fas fa-trash-alt"></i></button>
                         </div>
                     </div>
                 </div>
             </div>
         `);
+        
+        // Add this for debugging
+        console.log(`Rendered pet: ${pet.name}, image path: ${imagePath}`);
     });
 }
 
 // New function to view pet details
 function viewPetDetails(id) {
+    
     const pet = allPets.find(p => p._id === id);
+    console.log(pet);
     if (!pet) {
         showAlert('Pet not found.', 'error');
         return;

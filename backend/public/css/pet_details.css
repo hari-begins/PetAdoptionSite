@@ -89,7 +89,7 @@ main {
     display: flex;
     justify-content: center;
     min-height: calc(100vh - 140px);
-    background-color: white;
+    background-color: #d7d6d6;
 }
 
 #pet-info {
@@ -446,12 +446,12 @@ footer {
     }
     
     body {
-        color: #e0e0e0;
+        color: #000000;
         background-color: #232323;
     }
     
     header {
-        background-image: linear-gradient(to right, #3d3d3d, #4d4d4d);
+        background-image: linear-gradient(to right,#5771f2, #4791ff);
         color: white;
     }
     
@@ -460,7 +460,7 @@ footer {
     }
     
     #pet-info {
-        background-color: #2e2e2e;
+        background-color: #ffffff;
     }
     
     .pet-details p {
@@ -482,9 +482,9 @@ footer {
     }
     
     .back-button {
-        background-color: rgba(35, 35, 35, 0.8);
+        background-color: rgba(0, 0, 0, 0.1);
         color: #e0e0e0;
-        border-color: rgba(76, 176, 192, 0.5);
+        border-color: rgb(247 247 247 / 0%);
     }
     
     .back-button:hover {
