@@ -17,7 +17,7 @@
     </header>
     
     <main>
-        <p class="form-description">Help a pet find a loving home by providing information below. Your donation enables us to rehome your pet with a caring family that matches their needs.</p>
+        <p class="form-description">Help a pet find a loving home by providing information below. Your donation will be reviewed by our team before being listed for adoption.</p>
         
         <form id="donate-form" aria-labelledby="form-title">
             <h2 id="form-title" class="sr-only">Pet Donation Form</h2>
@@ -48,24 +48,8 @@
                     <option value="dog">Dog</option>
                     <option value="fish">Fish</option>
                     <option value="bird">Bird</option>
+                    <option value="other">Other</option>
                 </select>
-            </div>
-            
-            <!-- Non-submitting fields - for display only -->
-            <div class="form-group non-submitting">
-                <label for="gender">Pet's Gender:</label>
-                <select id="gender" name="gender">
-                    <option value="" disabled selected>Select gender</option>
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                    <option value="unknown">Unknown</option>
-                </select>
-            </div>
-            
-            <div class="form-group non-submitting">
-                <label for="temperament">Temperament:</label>
-                <input type="text" id="temperament" name="temperament" placeholder="E.g., friendly, shy, energetic">
-                <span class="input-help-text">Describe your pet's personality</span>
             </div>
             
             <div class="file-upload-container">
@@ -80,25 +64,20 @@
                 </div>
             </div>
             
-            <div class="form-group non-submitting">
-                <label for="additional-info">Additional Information:</label>
-                <textarea id="additional-info" name="additional-info" rows="3" placeholder="Health conditions, special needs, or other important details about your pet"></textarea>
-            </div>
-            
             <div class="terms-checkbox">
                 <input type="checkbox" id="terms" name="terms" required aria-required="true">
                 <label for="terms" class="required-field">I confirm that all information provided is accurate, and I understand that by submitting this form I'm initiating the process of finding a new home for my pet.</label>
             </div>
             
-            <button type="submit"><span>Donate Pet</span></button>
+            <button type="submit"><span>Submit Donation</span></button>
         </form>
         
         <div class="next-steps">
             <h3>What happens next?</h3>
             <ol>
                 <li>Our team will review your submission within 48 hours</li>
-                <li>We'll contact you to arrange a meeting with your pet</li>
-                <li>Once accepted, your pet will be added to our adoption program</li>
+                <li>You'll receive an email notification once your donation is approved</li>
+                <li>Once approved, your pet will be added to our adoption program</li>
                 <li>We'll keep you updated throughout the rehoming process</li>
             </ol>
         </div>

@@ -46,62 +46,69 @@ donateForm.addEventListener('submit', async function(e) {
     submitButton.disabled = true;
     
     try {
+        // Check user session
+        const userId = sessionStorage.getItem('userId');
+        if (!userId) {
+            showAlert('Please log in to donate a pet', 'error');
+            window.location.href = '/register.html';
+            return;
+        }
+
         // First upload the image
         const imageFile = document.getElementById('imageUpload').files[0];
         const formData = new FormData();
         formData.append('image', imageFile);
         
-        // Upload the image first
+        console.log('Uploading image...');
         const uploadResponse = await fetch('/upload', {
             method: 'POST',
             body: formData
         });
         
-        // Check if the response is actually JSON
-        const contentType = uploadResponse.headers.get('content-type');
-        if (!contentType || !contentType.includes('application/json')) {
-            throw new Error('Server did not return JSON response');
-        }
         if (!uploadResponse.ok) {
-            const errorText = await uploadResponse.text();
-            console.error('Server error response:', errorText);
             throw new Error('Failed to upload image');
         }
         
         // Get the image URL from the response
-        const responseData = await uploadResponse.json();
-        const imageUrl = responseData.imageUrl;
+        const { imageUrl } = await uploadResponse.json();
+        console.log('Image uploaded successfully:', imageUrl);
         
-        // Then submit the pet data with the image URL
-        const petData = {
-            name: document.getElementById('name').value,
-            age: parseInt(document.getElementById('age').value),
+        // Submit the donation data
+        const donationData = {
+            petName: document.getElementById('name').value,
+            age: parseFloat(document.getElementById('age').value),
             breed: document.getElementById('breed').value,
             type: document.getElementById('type').value,
-            imageUrl: imageUrl // Use the returned URL from the image upload
+            imageUrl
         };
         
-        const petResponse = await fetch('/api/pets', {
+        console.log('Submitting donation data:', donationData);
+        const donationResponse = await fetch('/api/donations', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify(petData)
+            credentials: 'include', // Important for sending session cookie
+            body: JSON.stringify(donationData)
         });
         
-        const result = await petResponse.json();
-        
-        if (petResponse.ok) {
-            // Show success message
-            showAlert('Pet donated successfully!', 'success');
-            // Reset form
-            donateForm.reset();
-            filePreview.style.display = 'none';
-            fileNameDisplay.textContent = 'No file chosen';
-        } else {
-            // Show error message
-            showAlert(result.error || 'Failed to donate pet', 'error');
+        if (!donationResponse.ok) {
+            const errorData = await donationResponse.json();
+            throw new Error(errorData.error || 'Failed to submit donation');
         }
+
+        const result = await donationResponse.json();
+        
+        // Show success message and redirect
+        showAlert('Thank you for your donation! Our team will review your submission.', 'success');
+        setTimeout(() => {
+            window.location.href = '/Home.html';
+        }, 2000);
+        
+        // Reset form
+        donateForm.reset();
+        filePreview.style.display = 'none';
+        fileNameDisplay.textContent = 'No file chosen';
     } catch (error) {
         console.error('Error:', error);
         showAlert(error.message || 'An error occurred. Please try again.', 'error');

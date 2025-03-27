@@ -6,9 +6,33 @@ const DonationSchema = new mongoose.Schema({
     ref: 'User',
     required: true
   },
-  amount: {
+  // Pet donation details
+  petName: {
+    type: String,
+    required: true
+  },
+  age: {
     type: Number,
     required: true
+  },
+  breed: {
+    type: String,
+    required: true
+  },
+  type: {
+    type: String,
+    required: true,
+    enum: ['cat', 'dog', 'bird', 'fish', 'other']
+  },
+  imageUrl: {
+    type: String,
+    required: true
+  },
+  // Monetary donation details (optional for pet donations)
+  amount: {
+    type: Number,
+    required: false,
+    default: 0
   },
   message: {
     type: String
@@ -18,7 +42,7 @@ const DonationSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['pending', 'completed', 'failed'],
+    enum: ['pending', 'approved', 'rejected'],
     default: 'pending'
   },
   createdAt: {
