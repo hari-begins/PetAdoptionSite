@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Adoption = require("../models/Adoption");
 const User = require("../models/User");
+const Pet = require("../models/Pet");
 
 router.post("/", async (req, res) => {
   console.log("Received adoption request body:", req.body);
@@ -34,7 +35,6 @@ router.post("/", async (req, res) => {
       .json({ error: "Please provide all required fields" });
   }
 
-  // Check if user is authenticated through session
   // Check if user is authenticated through session
   let userId = null;
   if (req.session && req.session.user && req.session.user._id) {
@@ -110,7 +110,6 @@ router.post("/", async (req, res) => {
 // Get adoptions for the current user
 router.get("/user", async (req, res) => {
   try {
-    // Check for user in session or from auth middleware
     let userId = null;
     if (req.session && req.session.user && req.session.user._id) {
       userId = req.session.user._id;
@@ -122,10 +121,53 @@ router.get("/user", async (req, res) => {
       return res.status(401).json({ error: "User not authenticated" });
     }
 
-    const adoptions = await Adoption.find({ userId });
+    const adoptions = await Adoption.find({ userId })
+      .populate('userId', 'name email phone address')
+      .populate('petId', 'name species breed age image');
     res.json(adoptions);
   } catch (err) {
     console.error("Error fetching user adoptions:", err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// Get single adoption by ID
+router.get("/:id", async (req, res) => {
+  try {
+    const adoption = await Adoption.findById(req.params.id)
+      .populate('userId', 'name email phone address')
+      .populate('petId', 'name species breed age image');
+    
+    if (!adoption) {
+      return res.status(404).json({ error: "Adoption not found" });
+    }
+    
+    res.json(adoption);
+  } catch (err) {
+    console.error("Error fetching adoption:", err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// Update adoption status
+router.put("/:id/status", async (req, res) => {
+  try {
+    const { status } = req.body;
+    const adoption = await Adoption.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true }
+    )
+    .populate('userId', 'name email phone address')
+    .populate('petId', 'name species breed age image');
+
+    if (!adoption) {
+      return res.status(404).json({ error: "Adoption not found" });
+    }
+
+    res.json(adoption);
+  } catch (err) {
+    console.error("Error updating adoption status:", err);
     res.status(500).json({ error: "Server error" });
   }
 });
