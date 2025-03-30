@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Pet Adoption</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/alert.css">
+    <link rel="stylesheet" href="css/notification.css">
+</head>
+<body>
+    <header class="header" id="header">
+        <nav class="nav container">
+            <a href="Home.html" class="nav__logo">
+                <img src="images/paws.png" alt="Paws Logo">
+            </a>
+            <h1>FURRY TALES</h1>
+            <div class="nav__menu" id="nav-menu">
+                <ul class="nav__list">
+                    <li class="nav__item">
+                        <a href="Home.html" class="nav__link">Home</a>
+                    </li>
+                    <li class="nav__item">
+                        <a href="service.html" class="nav__link">Services</a>
+                    </li>
+                    <li class="nav__item">
+                        <a href="notifications.html" class="nav__link active">
+                            <i class="ri-notification-3-line"></i>
+                            Notifications
+                        </a>
+                    </li>
+                    <li class="nav__item">
+                        <a href="profile.html" class="nav__link">Profile</a>
+                    </li>
+                </ul>
+                <div class="nav__close" id="nav-close">
+                    <i class="ri-close-line"></i>
+                </div>
+            </div>
+            <div class="nav__actions">
+                <div id="user-info" style="display: none;">
+                    <span id="username-display"></span>
+                </div>
+                <i class="ri-search-line nav__search" id="search-btn"></i>
+                <i class="ri-menu-line nav__toggle" id="nav-toggle"></i>
+            </div>
+        </nav>
+    </header>
+
+    <div class="search" id="search">
+        <form action="" class="search__form">
+            <i class="ri-search-line search__icon"></i>
+            <input type="search" placeholder="What are you looking for?" class="search__input">
+        </form>
+        <i class="ri-close-line search__close" id="search-close"></i>
+    </div>
+
+    <main class="main">
+        <section class="section">
+            <div class="notifications-container">
+                <div class="notification-actions">
+                    <button class="mark-all-read" onclick="markAllAsRead()">
+                        <i class="ri-check-double-line"></i>
+                        Mark All as Read
+                    </button>
+                </div>
+
+                <div class="notifications-loading" id="loading-indicator" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <p>Loading notifications...</p>
+                </div>
+
+                <div id="notifications-list">
+                    <!-- Notifications will be populated here by JavaScript -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="assets/home.js"></script>
+    <script src="assets/alert.js"></script>
+    <script src="assets/notifications.js"></script>
+</body>
+</html>

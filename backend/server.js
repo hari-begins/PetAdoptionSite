@@ -7,12 +7,12 @@ const path = require("path");
 const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const userRoutes = require('./routes/userRoutes');
-const donationRoutes = require('./routes/donationRoutes');
 const User = require('./models/User');
 const Pet = require('./models/Pet');
-const Donation = require('./models/Donation');
 const adoptionRoutes = require('./routes/adoptionRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const donationRoutes = require('./routes/donationRoutes');
 
 // Set up storage for uploaded images
 const storage = multer.diskStorage({
@@ -51,28 +51,33 @@ app.use(session({
 }));
 
 // API Route for Image Upload
-// Modify your upload route to include better error handling
 app.post('/upload', (req, res) => {
   upload.single('image')(req, res, function(err) {
-    if (err) {
+    if (err instanceof multer.MulterError) {
       console.error('Multer error:', err);
-      return res.status(500).json({ error: err.message });
+      return res.status(400).json({ error: 'File upload error: ' + err.message });
+    } else if (err) {
+      console.error('Unknown upload error:', err);
+      return res.status(500).json({ error: 'File upload failed' });
     }
     
     if (!req.file) {
       console.error('No file uploaded');
       return res.status(400).json({ error: 'No file uploaded' });
     }
-    
-    console.log('File received:', req.file);
-    
-    try {
-      // Return a proper JSON object with the URL
-      return res.status(200).json({ imageUrl: `/images/${req.file.filename}` });
-    } catch (error) {
-      console.error('Error sending response:', error);
-      return res.status(500).json({ error: 'Server error processing image' });
+
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(req.file.mimetype)) {
+      console.error('Invalid file type:', req.file.mimetype);
+      return res.status(400).json({ error: 'Invalid file type. Please upload an image file (JPEG, PNG, GIF, or WEBP)' });
     }
+    
+    console.log('File uploaded successfully:', req.file);
+    
+    // Construct the proper URL for the uploaded image
+    const imageUrl = `/images/${req.file.filename}`;
+    return res.status(200).json({ imageUrl });
   });
 });
 
@@ -123,9 +128,14 @@ app.get("/api/users/me", authMiddleware, async (req, res) => {
 // Apply middleware to user routes
 app.use('/user', authMiddleware, userRoutes);
 
-// Apply authMiddleware to donation and adoption routes
+// Apply authMiddleware to adoption routes to ensure user is authenticated
+app.use('/api/adoptions', authMiddleware, adoptionRoutes);
+
+// Apply authMiddleware to notification routes
+app.use('/api/notifications', authMiddleware, notificationRoutes);
+
+// Apply routes for donations with auth middleware
 app.use('/api/donations', authMiddleware, donationRoutes);
-app.use('/api/adoptions', adoptionRoutes);
 
 app.use('/admin', adminRoutes);
 

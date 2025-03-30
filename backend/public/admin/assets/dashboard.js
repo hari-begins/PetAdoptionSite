@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', function() {
             row.innerHTML = `
                 <td>
                     <div class="d-flex align-items-center">
-                        <img src="${adoption.pet.imageUrl || '../images/default-pet.jpg'}" alt="${adoption.pet.name}" class="me-2" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                        
                         <span>${adoption.pet.name}</span>
                     </div>
                 </td>
