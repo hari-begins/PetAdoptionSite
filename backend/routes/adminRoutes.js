@@ -6,6 +6,7 @@ const User = require('../models/User');
 const Pet = require('../models/Pet');
 const Adoption = require('../models/Adoption');
 const Donation = require('../models/Donation');
+const Notification = require('../models/Notification');
 
 // Admin authentication middleware
 const adminAuthMiddleware = async (req, res, next) => {
@@ -440,6 +441,16 @@ router.put('/adoptions/:id/status', adminAuthMiddleware, async (req, res) => {
       console.log('Adoption request not found with ID:', req.params.id);
       return res.status(404).json({ error: 'Adoption request not found' });
     }
+
+    // Create notification for the user
+    const notification = new Notification({
+      userId: adoption.userId._id,
+      title: `Adoption ${status}`,
+      message: `Your adoption request for ${adoption.petId.name} has been ${status}.`,
+      type: 'adoption',
+      relatedId: adoption._id
+    });
+    await notification.save();
     
     console.log('Adoption status updated for:', adoption._id);
     res.json(adoption);
@@ -505,11 +516,21 @@ router.put('/pet-donations/:id/status', adminAuthMiddleware, async (req, res) =>
   try {
     const { status } = req.body;
     console.log(`Updating pet donation status to ${status} for ID: ${req.params.id}`);
-
+    
     const donation = await Donation.findById(req.params.id);
     if (!donation) {
       return res.status(404).json({ error: 'Donation not found' });
     }
+
+    // Create notification for the user
+    const notification = new Notification({
+      userId: donation.user,
+      title: `Pet Donation ${status}`,
+      message: `Your pet donation for ${donation.petName} has been ${status}.`,
+      type: 'donation',
+      relatedId: donation._id
+    });
+    await notification.save();
 
     // If approving the donation, create a new pet
     if (status === 'approved') {
