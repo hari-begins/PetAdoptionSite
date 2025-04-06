@@ -130,7 +130,7 @@ main {
     max-width: 100%;
     height: auto;
     border-radius: 10px;
-    margin-bottom: 25px;
+    margin-bottom: 15px; /* Reduced from 25px to better balance with the name */
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
     transition: var(--transition);
     animation: zoomIn 1s ease-out;
@@ -148,9 +148,12 @@ main {
 .pet-name {
     color: var(--primary-color);
     font-size: 2em;
-    margin-bottom: 15px;
+    margin: 15px auto;
     position: relative;
-    display: inline-block;
+    display: block;
+    text-align: center;
+    width: fit-content;
+    padding: 0 40px; /* Add padding to prevent overlap with favorite button */
 }
 
 .pet-name:after {
@@ -163,6 +166,15 @@ main {
     height: 3px;
     background-color: var(--cta-color);
     border-radius: 3px;
+}
+
+.name-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 15px 0;
+    padding: 0 50px; /* Add padding to prevent name from overlapping with favorite button */
 }
 
 .pet-details {
@@ -255,6 +267,41 @@ main {
     background-color: #3d8c40;
     transform: translateY(-3px);
     box-shadow: 0 6px 12px rgba(76, 175, 80, 0.4);
+}
+
+/* Favorite button styling */
+.favorite-btn {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.8);
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    z-index: 2;
+}
+
+.favorite-btn:hover {
+    transform: translateY(-50%) scale(1.1);
+    background: rgba(255, 255, 255, 0.95);
+}
+
+.favorite-btn i {
+    font-size: 1.4rem;
+    color: #ccc;
+    transition: all 0.3s ease;
+}
+
+.favorite-btn.favorited i {
+    color: #ff4757;
 }
 
 /* Pet status badge */
@@ -473,7 +520,7 @@ footer {
     
     .characteristic {
         background-color: rgba(76, 176, 192, 0.3);
-        color: #e0e0e0;
+        color: #000000;
     }
     
     .related-pet-card {

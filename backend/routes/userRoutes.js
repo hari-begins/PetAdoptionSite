@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
+const Pet = require('../models/Pet');
 
 // Get user by ID - No auth required
 router.get('/:id', (req, res) => {
@@ -199,5 +200,86 @@ router.put('/update-profile', (req, res) => {
     });
 });
 
+// Get user's favorite pets
+router.get('/favorites/pets', async (req, res) => {
+    try {
+        // Get user ID from session
+        if (!req.session?.user?.id) {
+            return res.status(401).json({ error: 'User not authenticated' });
+        }
+
+        const user = await User.findById(req.session.user.id).populate('favorites');
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        res.json(user.favorites);
+    } catch (error) {
+        console.error('Error fetching favorites:', error);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Add a pet to favorites
+router.post('/favorites/pets/:petId', async (req, res) => {
+    try {
+        // Get user ID from session
+        if (!req.session?.user?.id) {
+            return res.status(401).json({ error: 'User not authenticated' });
+        }
+
+        const petId = req.params.petId;
+        const userId = req.session.user.id;
+
+        // Check if pet exists
+        const pet = await Pet.findById(petId);
+        if (!pet) {
+            return res.status(404).json({ error: 'Pet not found' });
+        }
+
+        // Add pet to user's favorites if not already added
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        if (!user.favorites.includes(petId)) {
+            user.favorites.push(petId);
+            await user.save();
+        }
+
+        res.json({ message: 'Pet added to favorites' });
+    } catch (error) {
+        console.error('Error adding to favorites:', error);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Remove a pet from favorites
+router.delete('/favorites/pets/:petId', async (req, res) => {
+    try {
+        // Get user ID from session
+        if (!req.session?.user?.id) {
+            return res.status(401).json({ error: 'User not authenticated' });
+        }
+
+        const petId = req.params.petId;
+        const userId = req.session.user.id;
+
+        // Remove pet from user's favorites
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        user.favorites = user.favorites.filter(id => id.toString() !== petId);
+        await user.save();
+
+        res.json({ message: 'Pet removed from favorites' });
+    } catch (error) {
+        console.error('Error removing from favorites:', error);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
 
 module.exports = router;

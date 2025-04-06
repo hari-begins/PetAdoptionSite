@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Your Favorite Pets</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --success-color: #2ecc71;
+        }
+    </style>
     <link rel="stylesheet" href="css/favourite.css">
     <link rel="stylesheet" href="css/alert.css">
 </head>
@@ -26,7 +31,6 @@
                     <option value="cat">Cats</option>
                     <option value="bird">Birds</option>
                     <option value="fish">Fish</option>
-                    <option value="other">Other</option>
                 </select>
             </div>
             <div class="search-box">
@@ -52,6 +56,37 @@
 
     <div id="notification" class="notification">
         <p id="notification-message"></p>
+    </div>
+
+    <!-- Pet Details Modal -->
+    <div class="pet-details-modal" id="petDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="pet-info-container">
+                    <img id="modal-pet-image" src="" alt="Pet">
+                    <div class="status-badge">Available</div>
+                    <div class="name-container">
+                        <h2 id="modal-pet-name" class="pet-name"></h2>
+                    </div>
+                    <div class="pet-details">
+                        <p id="modal-pet-breed"></p>
+                        <p id="modal-pet-age"></p>
+                        <p id="modal-pet-description"></p>
+                    </div>
+                    <div class="pet-characteristics">
+                        <span class="characteristic">Friendly</span>
+                        <span class="characteristic">Vaccinated</span>
+                        <span class="characteristic">Trained</span>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="adopt-button" onclick="window.location.href='adoption.html'">Adopt Me</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="assets/favourite.js"></script>

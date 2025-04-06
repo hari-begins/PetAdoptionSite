@@ -26,9 +26,11 @@ document.addEventListener('DOMContentLoaded', function() {
             statValues[1].textContent = data.stats.adoptions || 0;
             statValues[2].textContent = data.stats.users || 0;
             statValues[3].textContent = data.stats.pending || 0;
-
-            // Initialize Pet Categories Chart
-            initializePetCategoriesChart(data.stats.petCategories);
+            
+            // Initialize Pet Categories Chart if enabled
+            if (data.stats.petCategories) {
+                initializePetCategoriesChart(data.stats.petCategories);
+            }
             
             // Update recent adoptions table
             if (data.recentAdoptions && data.recentAdoptions.length > 0) {
@@ -37,6 +39,7 @@ document.addEventListener('DOMContentLoaded', function() {
         })
         .catch(error => {
             console.error('Error fetching dashboard data:', error);
+            showAlert('Failed to load dashboard data', 'error');
         });
 
     // Function to initialize the pet categories chart
@@ -106,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function() {
             row.innerHTML = `
                 <td>
                     <div class="d-flex align-items-center">
-                        
+                        <img src="${adoption.pet.imageUrl || 'assets/paws.png'}" alt="${adoption.pet.name}" class="me-2" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
                         <span>${adoption.pet.name}</span>
                     </div>
                 </td>
@@ -129,14 +132,14 @@ document.addEventListener('DOMContentLoaded', function() {
         setupApproveButtons();
     }
 
+    // Function to get appropriate badge color for status
     function getStatusBadgeColor(status) {
-        const colors = {
-            'pending': 'warning',
-            'approved': 'success',
-            'rejected': 'danger',
-            'processing': 'info'
-        };
-        return colors[status.toLowerCase()] || 'secondary';
+        switch (status.toLowerCase()) {
+            case 'pending': return 'warning';
+            case 'approved': return 'success';
+            case 'rejected': return 'danger';
+            default: return 'secondary';
+        }
     }
 
     // Setup approve buttons
@@ -154,15 +157,16 @@ document.addEventListener('DOMContentLoaded', function() {
                             body: JSON.stringify({ status: 'approved' })
                         });
                         
-                        if (response.ok) {
-                            // Refresh dashboard data
-                            window.location.reload();
-                        } else {
+                        if (!response.ok) {
                             throw new Error('Failed to approve adoption');
                         }
+
+                        showAlert('Adoption approved successfully', 'success');
+                        // Refresh the dashboard data
+                        window.location.reload();
                     } catch (error) {
                         console.error('Error approving adoption:', error);
-                        alert('Failed to approve adoption. Please try again.');
+                        showAlert('Failed to approve adoption. Please try again.', 'error');
                     }
                 }
             });

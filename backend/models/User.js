@@ -28,6 +28,10 @@ const UserSchema = new mongoose.Schema({
     type: String,
     default: '/images/default-profile.jpg'
   },
+  favorites: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Pet'
+  }],
   isAdmin: {
     type: Boolean,
     default: false

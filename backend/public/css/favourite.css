@@ -127,8 +127,6 @@ select {
     color: #888;
 }
 
-
-
 /* Pet cards styling */
 .pets-grid {
     display: grid;
@@ -146,6 +144,7 @@ select {
     opacity: 0;
     animation: fadeInUp 0.5s forwards;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
 }
 
 .pet-card.visible {
@@ -160,7 +159,7 @@ select {
 
 .pet-card-image {
     position: relative;
-    height: 200px;
+    height: 250px;
     overflow: hidden;
 }
 
@@ -172,19 +171,77 @@ select {
 }
 
 .pet-card:hover .pet-card-image img {
-    transform: scale(1.05);
+    transform: scale(1.1);
 }
 
-.pet-type {
+.pet-overlay {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    background-color: rgba(0,0,0,0.6);
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.4));
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.pet-card:hover .pet-overlay {
+    opacity: 1;
+}
+
+.action-btn {
+    position: relative;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(4px);
+}
+
+.action-btn::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: -30px; /* Changed from bottom to top */
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8);
     color: white;
     padding: 4px 8px;
     border-radius: 4px;
     font-size: 0.8rem;
-    text-transform: capitalize;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.action-btn:hover::after {
+    opacity: 1;
+    visibility: visible;
+    top: -35px; /* Changed from bottom to top */
+}
+
+.action-btn i {
+    font-size: 1.2rem;
+    transition: transform 0.3s ease;
+}
+
+.view-btn { color: var(--primary-color); }
+.remove-btn { color: var(--secondary-color); }
+.adopt-btn { color: var(--success-color); }
+
+.action-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .pet-card-content {
@@ -410,6 +467,200 @@ select {
     .pets-grid {
         grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
         gap: 1.5rem;
+    }
+
+    .pet-overlay {
+        opacity: 1;
+    }
+}
+
+/* Modal styles */
+.pet-details-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    position: relative;
+    background-color: var(--light-bg);
+    max-width: 600px;
+    width: 90%;
+    margin: 50px auto;
+    border-radius: 15px;
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+    transform: translateY(-50px);
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.pet-details-modal.active .modal-content {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.modal-header {
+    padding: 15px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    position: relative;
+}
+
+.close-btn {
+    position: absolute;
+    right: 15px;
+    top: 5px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #666;
+    transition: color 0.3s ease;
+}
+
+.close-btn:hover {
+    color: #ff4757;
+}
+
+.modal-body {
+    padding: 20px;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+}
+
+.pet-info-container {
+    text-align: center;
+}
+
+#modal-pet-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.modal-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.modal-actions .adopt-button {
+    background-color: var(--success-color);
+    color: white;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 30px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.modal-actions .adopt-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+    background-color: #27ae60;
+}
+
+.modal-actions .adopt-button:active {
+    transform: translateY(-1px);
+}
+
+.modal-actions .adopt-button::before {
+    content: "";
+    position: absolute;
+    left: -100%;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: 0.5s;
+}
+
+.modal-actions .adopt-button:hover::before {
+    left: 100%;
+}
+
+.name-container {
+    position: relative;
+    margin: 15px 0;
+}
+
+.pet-name {
+    color: var(--primary-color);
+    font-size: 2em;
+    margin: 0;
+}
+
+.pet-details p {
+    font-size: 1.1em;
+    margin: 15px 0;
+    padding: 10px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.pet-details p:hover {
+    background-color: rgba(76, 176, 192, 0.1);
+    transform: translateX(5px);
+}
+
+.pet-characteristics {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.characteristic {
+    background-color: rgba(76, 176, 192, 0.15);
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    color: var(--primary-color);
+    transition: all 0.3s ease;
+}
+
+.characteristic:hover {
+    background-color: var(--cta-color);
+    color: white;
+    transform: translateY(-3px);
+}
+
+.status-badge {
+    position: absolute;
+    top: 37px;
+    right: 20px;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    font-weight: bold;
+    color: rgb(0, 0, 0);
+    background-color: var(--cta-color);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+    .modal-content {
+        width: 95%;
+        margin: 20px auto;
+    }
+    
+    .pet-details p {
+        font-size: 1em;
     }
 }
 

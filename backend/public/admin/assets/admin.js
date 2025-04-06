@@ -1,5 +1,13 @@
-// Check if already authenticated
-checkAuth();
+document.addEventListener('DOMContentLoaded', function() {
+    const loginForm = document.getElementById('adminLoginForm');
+    
+    if (loginForm) {
+        loginForm.addEventListener('submit', handleLogin);
+    }
+    
+    // Check if already authenticated
+    checkAuth();
+});
 
 function checkAuth() {
     fetch('/admin/dashboard', {
@@ -8,14 +16,14 @@ function checkAuth() {
     .then(response => {
         if (response.ok) {
             // If already authenticated, redirect to dashboard
-            window.location.href = '/admin/dashboard.html';
+            window.location.href = 'dashboard.html';
         }
     })
     .catch(error => console.error('Auth check failed:', error));
 }
 
-document.getElementById('login-form').addEventListener('submit', function(e) {
-    e.preventDefault();
+function handleLogin(event) {
+    event.preventDefault();
     
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
@@ -23,30 +31,23 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
     fetch('/admin/login', {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': 'application/json'
         },
-        credentials: 'include', // Important for session cookies
         body: JSON.stringify({ email, password }),
+        credentials: 'include' // Important for cookies
     })
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            showAlert('Login successful! Redirecting...', 'success');
-            setTimeout(() => {
-                window.location.href = '/admin/dashboard.html';
-            }, 1000);
+            // Save admin status in sessionStorage
+            sessionStorage.setItem('isAdmin', 'true');
+            window.location.href = 'dashboard.html';
         } else {
-            const errorMessage = document.getElementById('error-message');
-            errorMessage.textContent = data.message || 'Invalid email or password';
-            errorMessage.classList.remove('d-none');
-            showAlert(data.message || 'Invalid email or password', 'error');
+            showAlert(data.message || 'Login failed', 'error');
         }
     })
     .catch(error => {
-        console.error('Error:', error);
-        const errorMessage = document.getElementById('error-message');
-        errorMessage.textContent = 'An error occurred. Please try again.';
-        errorMessage.classList.remove('d-none');
-        showAlert('An error occurred. Please try again.', 'error');
+        console.error('Login error:', error);
+        showAlert('Login failed. Please try again.', 'error');
     });
-});
+}

@@ -106,5 +106,22 @@ img {
 
 .back-button:hover {
   background-color: #568fd0; /* Darker shade on hover */
+}
 
+.service-link {
+  display: inline-block;
+  padding: 1px 59px;
+  background-color: #903DFF;
+  color: white;
+  text-decoration: none;
+  border-radius: 5px;
+  margin-top: 10px;
+  transition: background-color 0.3s, transform 0.3s;
+}
+
+.service-link:hover {
+  background-color: white;
+  color: #903DFF;
+  transform: translateY(-2px);
+  border: 2px solid #903DFF;
 }

@@ -1,73 +1,167 @@
+let favorites = new Set();
+
+// Function to load user's favorites
+async function loadFavorites() {
+    try {
+        const response = await fetch('/user/favorites/pets');
+        if (response.ok) {
+            const favPets = await response.json();
+            favorites = new Set(favPets.map(pet => pet._id));
+            // Store in sessionStorage for cross-page sync
+            sessionStorage.setItem('favorites', JSON.stringify([...favorites]));
+            updateFavoriteIcons();
+        }
+    } catch (error) {
+        console.error('Error loading favorites:', error);
+    }
+}
+
+// Function to toggle favorite status
+async function toggleFavorite(petId, event) {
+    event.stopPropagation(); // Prevent card click when clicking favorite button
+    
+    const username = sessionStorage.getItem('username');
+    if (!username) {
+        window.location.href = 'register.html';
+        return;
+    }
+
+    try {
+        const isFavorite = favorites.has(petId);
+        const method = isFavorite ? 'DELETE' : 'POST';
+        const response = await fetch(`/user/favorites/pets/${petId}`, {
+            method: method
+        });
+
+        if (response.ok) {
+            if (isFavorite) {
+                favorites.delete(petId);
+                showAlert('Removed from favorites', 'success');
+            } else {
+                favorites.add(petId);
+                showAlert('Added to favorites', 'success');
+            }
+            // Update sessionStorage
+            sessionStorage.setItem('favorites', JSON.stringify([...favorites]));
+            updateFavoriteIcons();
+        }
+    } catch (error) {
+        console.error('Error toggling favorite:', error);
+        showAlert('Error updating favorites', 'error');
+    }
+}
+
+// Function to update favorite icons
+function updateFavoriteIcons() {
+    document.querySelectorAll('.pet').forEach(card => {
+        const petId = card.dataset.id;
+        const heartIcon = card.querySelector('.favorite-icon');
+        if (heartIcon) {
+            if (favorites.has(petId)) {
+                heartIcon.classList.remove('far');
+                heartIcon.classList.add('fas', 'favorited');
+            } else {
+                heartIcon.classList.remove('fas', 'favorited');
+                heartIcon.classList.add('far');
+            }
+        }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', async function() {
     const loginBtn = document.getElementById('login-btn');
     const usernameDisplay = document.getElementById('username-display');
 
-    // Fetch and display username if logged in
+    // Check session and display username
     try {
         const response = await fetch('/get-user');
-        if (!response.ok) {
-            throw new Error('Failed to fetch user');
-        }
-
         const data = await response.json();
-        console.log('User data:', data);
 
         if (data.username) {
-            sessionStorage.setItem('username', data.username); // Ensure sessionStorage is used
-            usernameDisplay.innerHTML = `${data.username} <i class="ri-arrow-down-s-line" id="dropdown-arrow"></i>`;
+            sessionStorage.setItem('username', data.username);
+            usernameDisplay.innerHTML = `${data.username} <i class="ri-arrow-down-s-line"></i>`;
             document.getElementById('user-info').style.display = 'block';
+            document.getElementById('login-btn').style.display = 'none';
 
-            loginBtn.style.display = 'none'; // Hide login button when user is logged in
-            
-
+            // Create dropdown menu
             createDropdown();
+
+            // Handle dropdown toggle
+            usernameDisplay.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const dropdown = document.getElementById('user-dropdown');
+                const isVisible = dropdown.style.display === 'block';
+                dropdown.style.display = isVisible ? 'none' : 'block';
+                
+                if (!isVisible) {
+                    updateNotificationCount();
+                }
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                const dropdown = document.getElementById('user-dropdown');
+                if (dropdown && !document.getElementById('user-info').contains(e.target)) {
+                    dropdown.style.display = 'none';
+                }
+            });
+
+            // Initialize and start notification updates
+            updateNotificationCount();
+            setInterval(updateNotificationCount, 30000);
         } else {
-            sessionStorage.removeItem('username'); // Clear session if no user data
-            usernameDisplay.textContent = '';
-            loginBtn.style.display = 'block'; // Show login button when user is not logged in
+            loginBtn.style.display = 'block';
         }
     } catch (error) {
-        console.error('Error fetching user:', error);
-        sessionStorage.removeItem('username'); // Clear session on error too
-        usernameDisplay.textContent = '';
-        loginBtn.style.display = 'block'; // Ensure login button shows on error
+        console.error('Error:', error);
+        loginBtn.style.display = 'block';
     }
 
     function createDropdown() {
         const dropdown = document.createElement('div');
-        dropdown.classList.add('dropdown');
+        dropdown.setAttribute('id', 'user-dropdown');
+        dropdown.style.display = 'none';
+        
         dropdown.innerHTML = `
-            <ul>
-                <li><a href="profile.html">Profile</a></li>
-                <li><a href="notifications.html">Notifications</a></li>
-                <li><a href="favourites.html">Favourites</a></li>
-                <li id="logout-btn">Logout</li>
-            </ul>
+            <a href="profile.html" class="dropdown-item">
+                <i class="ri-user-line"></i>
+                Profile
+            </a>
+            <a href="notifications.html" class="dropdown-item notifications-link">
+                <div style="display: flex; align-items: center;">
+                    <i class="ri-notification-line"></i>
+                    <span>Notifications</span>
+                </div>
+                <span class="notification-badge"></span>
+            </a>
+            <a href="favourites.html" class="dropdown-item">
+                <i class="ri-star-line"></i>
+                Favourites
+            </a>
+            <a href="#" class="dropdown-item" id="logout-btn">
+                <i class="ri-logout-box-line"></i>
+                Logout
+            </a>
         `;
-        usernameDisplay.appendChild(dropdown);
 
-        const dropdownArrow = document.getElementById('dropdown-arrow');
-        dropdownArrow.addEventListener('click', function(event) {
-            event.stopPropagation(); // Prevent window click event from immediately closing the dropdown
-            dropdown.classList.toggle('show');
-        });
+        const userInfo = document.getElementById('user-info');
+        userInfo.appendChild(dropdown);
 
-        document.getElementById('logout-btn').addEventListener('click', async function() {
+        // Update notification count immediately
+        updateNotificationCount();
+
+        // Add logout handler
+        document.getElementById('logout-btn').addEventListener('click', async function(e) {
+            e.preventDefault();
             try {
                 const response = await fetch('/logout', { method: 'POST' });
                 const data = await response.json();
                 if (data.message === 'Logout successful') {
-                    sessionStorage.removeItem('username'); // Clear session on logout
-                    window.location.href = 'home.html'; // Redirect to home after logout
+                    sessionStorage.removeItem('username');
+                    window.location.href = 'home.html';
                 }
             } catch (error) {
                 console.error('Error logging out:', error);
-            }
-        });
-
-        window.addEventListener('click', function(e) {
-            if (!usernameDisplay.contains(e.target)) {
-                dropdown.classList.remove('show');
             }
         });
     }
@@ -119,12 +213,14 @@ document.addEventListener('DOMContentLoaded', async function() {
             const response = await fetch('/api/pets');
             const pets = await response.json();
             console.log(pets); // Debugging line to see fetched pets
+            await loadFavorites(); // Load favorites before displaying pets
             displayPets(pets);
         } catch (error) {
             console.error('Error fetching pets:', error);
         }
     }
 
+    // Function to display pets
     function displayPets(pets) {
         const categories = {
             cat: document.getElementById('cat-list'),
@@ -137,10 +233,17 @@ document.addEventListener('DOMContentLoaded', async function() {
 
         pets.forEach(pet => {
             const petCard = `
-                <div class="pet pet-card" data-id="${pet._id}" data-name="${pet.name}" data-image="${pet.imageUrl}" data-breed="${pet.breed}" data-age="${pet.age}" data-type="${pet.type}" data-description="${pet.description}">
-                    <img src="${pet.imageUrl}" alt="${pet.name}">
-                    <h3>${pet.name}</h3>
-                    <p>Age: ${pet.age} years | Breed: ${pet.breed}</p>
+                <div class="pet" data-id="${pet._id}" data-name="${pet.name}" data-image="${pet.imageUrl}" data-breed="${pet.breed}" data-age="${pet.age}" data-type="${pet.type}" data-description="${pet.description}">
+                    <div class="pet-image-container">
+                        <img src="${pet.imageUrl}" alt="${pet.name}">
+                        <button class="favorite-button" onclick="toggleFavorite('${pet._id}', event)">
+                            <i class="fa-heart favorite-icon ${favorites.has(pet._id) ? 'fas favorited' : 'far'}"></i>
+                        </button>
+                    </div>
+                    <div class="pet-info-container">
+                        <h3>${pet.name}</h3>
+                        <p>Age: ${pet.age} years | Breed: ${pet.breed}</p>
+                    </div>
                 </div>
             `;
             if (categories[pet.type]) {
@@ -153,10 +256,10 @@ document.addEventListener('DOMContentLoaded', async function() {
         document.getElementById('search-heading').innerHTML = `<h4>Search results for "${query}":</h4>`;
         const searchResults = document.getElementById('search-results');
         searchResults.innerHTML = '';
-        searchResults.style.display = 'grid'; // Ensure search results section is visible
-        searchResults.style.gridTemplateColumns = 'repeat(auto-fill, minmax(200px, 1fr))'; // Grid view styling
+        searchResults.style.display = 'grid';
+        searchResults.style.gridTemplateColumns = 'repeat(auto-fill, minmax(200px, 1fr))';
         searchResults.style.gap = '20px';
-        searchResults.style.marginTop = '0'; // Adjusted margin to bring the row a little up
+        searchResults.style.marginTop = '0';
         let matchFound = false;
 
         fetch('/api/pets')
@@ -171,10 +274,19 @@ document.addEventListener('DOMContentLoaded', async function() {
                 if (filteredPets.length > 0) {
                     filteredPets.forEach(pet => {
                         const petCard = `
-                            <div class="pet pet-card" data-id="${pet._id}" data-name="${pet.name}" data-image="${pet.imageUrl}" data-breed="${pet.breed}" data-age="${pet.age}" data-description="${pet.description}">
-                                <img src="${pet.imageUrl}" alt="${pet.name}">
-                                <h3>${pet.name}</h3>
-                                <p>Age: ${pet.age} years | Breed: ${pet.breed}</p>
+                            <div class="pet pet-card" data-id="${pet._id}" data-name="${pet.name}" data-image="${pet.imageUrl}" data-breed="${pet.breed}" data-age="${pet.age}" data-type="${pet.type}" data-description="${pet.description}">
+                                <div class="pet-image-container">
+                                    <img src="${pet.imageUrl}" alt="${pet.name}">
+                                    <button class="favorite-button" onclick="toggleFavorite('${pet._id}', event)">
+                                        <i class="fa-heart favorite-icon ${favorites.has(pet._id) ? 'fas favorited' : 'far'}"></i>
+                                    </button>
+                                </div>
+                                <div class="pet-info-container">
+                                    <div class="pet-header">
+                                        <h3>${pet.name}</h3>
+                                    </div>
+                                    <p>Age: ${pet.age} years | Breed: ${pet.breed}</p>
+                                </div>
                             </div>
                         `;
                         searchResults.innerHTML += petCard;
@@ -185,8 +297,8 @@ document.addEventListener('DOMContentLoaded', async function() {
                 categorySections.forEach(section => section.style.display = 'none');
 
                 if (!matchFound) {
-                    showAlert('No pets found matching your search.',"error");
-                    searchResults.style.display = 'none'; // Hide search results if no match
+                    showAlert('No pets found matching your search.', "error");
+                    searchResults.style.display = 'none';
                     categorySections.forEach(section => section.style.display = 'block');
                 }
             })
@@ -195,18 +307,57 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     fetchPets();
 
+    // Listen for favorite removal from favourites.html
+    window.addEventListener('favoriteRemoved', (event) => {
+        const petId = event.detail.petId;
+        if (favorites.has(petId)) {
+            favorites.delete(petId);
+            updateFavoriteIcons();
+        }
+    });
+
+    // Add click event listener for pet cards
     document.addEventListener('click', function(e) {
-        const card = e.target.closest('.pet-card');
-        if (card) {
-            const petId = encodeURIComponent(card.getAttribute('data-id'));
-            const petName = encodeURIComponent(card.getAttribute('data-name'));
-            const petImage = encodeURIComponent(card.getAttribute('data-image'));
-            const petBreed = encodeURIComponent(card.getAttribute('data-breed'));
-            const petAge = encodeURIComponent(card.getAttribute('data-age'));
-            const petType = encodeURIComponent(card.getAttribute('data-type')); 
-            const petDescription = encodeURIComponent(card.getAttribute('data-description'));
-    
+        const pet = e.target.closest('.pet');
+        if (pet && !e.target.closest('.favorite-button')) {
+            const petId = encodeURIComponent(pet.getAttribute('data-id'));
+            const petName = encodeURIComponent(pet.getAttribute('data-name'));
+            const petImage = encodeURIComponent(pet.getAttribute('data-image'));
+            const petBreed = encodeURIComponent(pet.getAttribute('data-breed'));
+            const petAge = encodeURIComponent(pet.getAttribute('data-age'));
+            const petType = encodeURIComponent(pet.getAttribute('data-type')); 
+            const petDescription = encodeURIComponent(pet.getAttribute('data-description'));
+
             window.location.href = `pet_details.html?id=${petId}&name=${petName}&image=${petImage}&breed=${petBreed}&age=${petAge}&type=${petType}&description=${petDescription}`;
         }
     });
+
+    // Notification count functionality
+    updateNotificationCount(); // Initial check for notifications
+    startNotificationCheck(); // Start periodic checks
 });
+
+// Function to update notification badge count
+async function updateNotificationCount() {
+    try {
+        const response = await fetch('/api/notifications/user');
+        if (!response.ok) throw new Error('Failed to fetch notifications');
+        
+        const notifications = await response.json();
+        const unreadCount = notifications.filter(n => n.status === 'unread').length;
+        
+        const badge = document.querySelector('.notification-badge');
+        if (badge) {
+            badge.textContent = unreadCount || '';
+            badge.style.display = unreadCount > 0 ? 'inline-flex' : 'none';
+        }
+    } catch (error) {
+        console.error('Error fetching notification count:', error);
+    }
+}
+
+// Function to periodically check for new notifications
+function startNotificationCheck() {
+    // Check every 30 seconds
+    setInterval(updateNotificationCount, 30000);
+}
