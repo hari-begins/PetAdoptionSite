@@ -390,11 +390,21 @@ router.delete('/users/:id', adminAuthMiddleware, async (req, res) => {
 router.get('/adoptions', adminAuthMiddleware, async (req, res) => {
   try {
     console.log('Fetching all adoption requests');
+    console.log('Session user:', req.session.user);
+    
     const adoptions = await Adoption.find()
       .populate('petId', 'name species breed age image')
       .populate('userId', 'name email phone address');
       
-    console.log(`Found ${adoptions.length} adoption requests`);
+    console.log(`Found ${adoptions.length} adoption requests:`, 
+      adoptions.map(a => ({
+        id: a._id,
+        pet: a.petId?.name,
+        applicant: `${a.applicantInfo.firstName} ${a.applicantInfo.lastName}`,
+        status: a.status
+      }))
+    );
+    
     res.json(adoptions);
   } catch (error) {
     console.error('Error fetching adoptions:', error);

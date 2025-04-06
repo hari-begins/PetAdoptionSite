@@ -1,0 +1,180 @@
+body {
+    font-family: Arial, sans-serif;
+}
+/* Fixed Navbar */
+.navbar {
+    background-color: white;  /* White background */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Soft shadow */
+    padding: 10px 20px;
+    position: fixed;
+    width: 100%;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+/* Align Logo and Website Name to the Left */
+.navbar .container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start; /* Align to the left */
+}
+
+/* Website Name Styling */
+.navbar-brand {
+    font-size: 1.8rem;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2); /* Text shadow effect */
+    color: #333; /* Dark text */
+    margin-left: 10px; /* Add spacing between logo and text */
+}
+
+/* Logo Styling */
+.logo {
+    height: 50px; /* Small logo */
+    width: auto;
+}
+
+
+
+/* Adjusted Hero Section */
+.hero {
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    color: #fff;
+    padding: 60px 0; /* Reduced padding */
+}
+
+.hero-title {
+    font-size: 2rem; /* Slightly smaller */
+}
+
+.hero-subtitle {
+    font-size: 1rem;
+}
+
+.hero-img {
+    max-width: 60%; /* Adjust image size */
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-lg {
+    background-color: white;
+    color: #6a0dad;
+    font-weight: bold;
+    border: none;
+}
+
+.btn-lg:hover {
+    background-color: #ddd;
+}
+/* Navigation Buttons Styling */
+.navigation-buttons {
+  text-align: center;
+  margin: 50px 0;
+}
+
+.nav-btn {
+  border: 3px solid #6a11cb; /* Same color as the hero background */
+  background-color: white;
+  color: #6a11cb; /* Purple text */
+  font-size: 24px;
+  font-weight: bold;
+  padding: 18px 40px;
+  margin: 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.2s, color 0.3s;
+}
+
+.nav-btn:hover {
+  background-color: #6a11cb; /* Turns purple */
+  color: white; /* White text */
+  transform: scale(1.08); /* Slight zoom effect */
+}
+.faq-section {
+    padding: 50px 0;
+}
+
+.faq {
+    margin-bottom: 15px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.faq-question {
+    width: 100%;
+    text-align: left;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #6a0dad; /* Purple text */
+    background: white;
+    border: 2px solid #007BFF; /* Blue border */
+    padding: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+}
+
+.faq-question:hover {
+    background: #007BFF;
+    color: white;
+}
+
+.faq-answer {
+    background: #6a0dad; /* Purple background */
+    color: white;
+    padding: 15px;
+    display: none;
+}
+
+/* Show answer when button is clicked */
+.faq.open .faq-answer {
+    display: block;
+}
+.contact-section {
+    background: #003366; /* Dark blue */
+    color: white;
+    text-align: center;
+    padding: 30px 20px;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+
+.contact-section h2 {
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+}
+
+.contact-section p {
+    font-size: 1.2rem;
+    margin: 5px 0;
+}
+
+.contact-section a {
+    color: #ffcc00; /* Gold color for links */
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.contact-section a:hover {
+    text-decoration: underline;
+}
+
+.back-button {
+  display: inline-block;
+  padding: 10px 20px;
+  background-color: #6a11cb;
+  color: white;
+  text-decoration: none;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.back-button:hover {
+  background-color: white;
+  color: #6a11cb;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  border: 2px solid #6a11cb;
+}

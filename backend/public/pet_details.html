@@ -4,32 +4,42 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pet Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/pet_details.css">
+    <link rel="stylesheet" href="css/alert.css">
 </head>
 <body>
     <header>
+        <a href="Home.html" class="back-button">Back to Pets</a>
         <h1>Pet Details</h1>
-        <a href="Home.html" class="back-button">Home</a>
     </header>
 
     <main>
-        <section id="pet-info">
-            <h2 id="pet-name"></h2>
-            <img id="pet-image" src="" alt="">
+        <div id="pet-info">
+            <img id="pet-image" src="" alt="Pet">
+            <div class="status-badge">Available</div>
+            <div class="name-container">
+                <h2 id="pet-name" class="pet-name"></h2>
+                <button class="favorite-btn">
+                    <i class="far fa-heart"></i>
+                </button>
+            </div>
             <div class="pet-details">
                 <p id="pet-breed"></p>
                 <p id="pet-age"></p>
                 <p id="pet-description"></p>
-                <br>
-                <a href="#" class="adopt-button" style="border-radius: 10px;">Adopt Me</a>
-
-            
             </div>
-        </section>
+            <div class="pet-characteristics">
+                <span class="characteristic">Friendly</span>
+                <span class="characteristic">Vaccinated</span>
+                <span class="characteristic">Trained</span>
+            </div>
+            <a href="#" class="adopt-button">Adopt Me</a>
+            <!-- <a href="donate.html" class="donate-button">Donate</a> -->
+        </div>
     </main>
 
-    <footer>
-    </footer>
     <script src="assets/pet_details.js"></script>
+    <script src="assets/alert.js"></script>
 </body>
 </html>

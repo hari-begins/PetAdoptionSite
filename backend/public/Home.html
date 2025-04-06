@@ -7,6 +7,9 @@
    <!--=============== REMIXICONS ===============-->
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.css">
    
+   <!--=============== FONT AWESOME ===============-->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+   
    <!--=============== CSS ===============-->
    <link rel="stylesheet" href="css/home.css">
    <link rel="stylesheet" href="css/alert.css">
@@ -45,14 +48,19 @@
          <div class="nav__actions">
             <i class="ri-search-line nav__search icon" id="search-btn"></i>
             <div id="user-info" style="display: none; position: relative;">
-               <span id="username-display"></span>
-               
-               <div id="user-dropdown" style="display: none; position: absolute; background: white; border: 1px solid #ccc; border-radius: 5px; padding: 10px;">
-                  <a href="profile.html"><i class="ri-user-line"></i> Profile</a><br>
-                  <a href="notifications.html"><i class="ri-bell-line"></i> Notifications</a><br>
-                  <a href="favourites.html"><i class="ri-star-line"></i> Favourites</a><br>
-                  <a href="#"><i class="ri-settings-line"></i> Settings</a><br>
-                  <a href="/logout"><i class="ri-logout-box-line"></i> Logout</a><br>
+               <span id="username-display" style="cursor: pointer;"></span>
+               <div id="user-dropdown" style="display: none; position: absolute; background: white; border: 1px solid #ccc; border-radius: 8px; padding: 0; min-width: 200px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                  <a href="profile.html" class="dropdown-item"><i class="ri-user-line"></i> Profile</a>
+                  <a href="notifications.html" class="dropdown-item notifications-link">
+                     <div style="display: flex; align-items: center;">
+                        <i class="ri-notification-line"></i>
+                        <span style="margin-left: 8px;">Notifications</span>
+                     </div>
+                     <span class="notification-badge"></span>
+                  </a>
+                  <a href="favourites.html" class="dropdown-item"><i class="ri-star-line"></i> Favourites</a>
+                  <a href="#" class="dropdown-item"><i class="ri-settings-line"></i> Settings</a>
+                  <a href="#" class="dropdown-item" id="logout-btn"><i class="ri-logout-box-line"></i> Logout</a>
                </div>
             </div>
             <a href="register.html" id="login-btn" style="display: none;"><i class="ri-user-line"></i></a>
