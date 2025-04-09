@@ -60,10 +60,16 @@
         <section class="section">
             <div class="notifications-container">
                 <div class="notification-actions">
-                    <button class="mark-all-read" onclick="markAllAsRead()">
-                        <i class="ri-check-double-line"></i>
-                        Mark All as Read
-                    </button>
+                    <div class="d-flex justify-content-between">
+                        <button class="mark-all-read" onclick="markAllAsRead()">
+                            <i class="ri-check-double-line"></i>
+                            Mark All as Read
+                        </button>
+                        <button class="delete-all-read" onclick="deleteAllRead()">
+                            <i class="ri-delete-bin-line"></i>
+                            Delete All Read
+                        </button>
+                    </div>
                 </div>
 
                 <div class="notifications-loading" id="loading-indicator" style="display: none;">

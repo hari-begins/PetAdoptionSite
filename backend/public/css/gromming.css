@@ -1,0 +1,234 @@
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+/* Fixed Navbar */
+.navbar {
+    background-color: white;  /* White background */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Soft shadow */
+    padding: 10px 10px;
+    position: fixed;
+    width: 100%;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+/* Align Logo and Website Name to the Left */
+.navbar .container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start; /* Align to the left */
+}
+
+/* Website Name Styling */
+.navbar-brand {
+    font-size: 1.8rem;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2); /* Text shadow effect */
+    color: #333; /* Dark text */
+    margin-left: 10px; /* Add spacing between logo and text */
+}
+
+/* Logo Styling */
+.logo {
+    height: 40px; /* Small logo */
+    width: auto;
+}
+
+.hero-section {
+  background: url("bl.jpg") no-repeat center center/cover;
+  height: 50vh;
+  color: white;
+  text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hero-section h2{
+  font-size: 4rem;
+  font-weight: 700;
+}
+
+.hero-section p {
+  font-size: 1.5rem;
+  color: #e0e0e0;
+}
+.animal-services-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  padding: 40px 10%;
+}
+
+/* Service Box */
+.service-box {
+  width: 500px;
+  height: 500px;
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s ease;
+  cursor: pointer;
+}
+
+/* Blurred background layer */
+.service-box::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(2px) brightness(0.9);
+  z-index: 1;
+}
+
+/* Text content */
+.service-box .box-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 25px;
+  background-color: rgba(255, 255, 255, 0.7); /* semi-transparent white for better text visibility */
+  color: white;
+  overflow-y: auto;
+  border-radius: 20px;
+}
+
+.animal-heading {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 15px;
+  color: black;
+}
+
+.service-box ol {
+  padding-left: 20px;
+  font-size: 17px;         /* ⬅️ Bigger font */
+  line-height: 2;          /* ⬅️ More vertical space between lines */
+  color: #4B0082;
+font-weight: bold;
+}
+
+.service-box ol li {
+  margin-bottom: 12px;     /* ⬅️ Adds space between each list item */
+}
+
+/* Hover effect */
+.service-box:hover {
+  transform: scale(1.05);
+}
+
+/* Individual backgrounds */
+.dog-box::before {
+  background-image: url('dog.jpg');
+}
+
+.cat-box::before {
+  background-image: url('cat.jpg');
+}
+
+.bird-box::before {
+  background-image: url('b.jpg');
+}
+
+.fish-box::before {
+  background-image: url('fish.jpg');
+}
+
+footer {
+  margin-top: auto;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background-color: #f5f5f5;
+}
+
+header {
+    background-color: #4a90e2;
+    color: white;
+    text-align: center;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.grooming-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+.grooming-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+.grooming-card:hover {
+    transform: translateY(-5px);
+}
+
+.grooming-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.grooming-card h2 {
+    color: #333;
+    padding: 1rem;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+}
+
+.grooming-card ul {
+    padding: 1rem 2rem;
+    list-style-type: disc;
+}
+
+.grooming-card li {
+    color: #666;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+}
+
+.back-section {
+    text-align: center;
+    margin: 2rem 0;
+    padding: 1rem;
+}
+
+.back-button {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #4a90e2;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+}
+
+.back-button:hover {
+    background-color: #357abd;
+}
+

@@ -243,6 +243,13 @@ main {
     left: 100%;
 }
 
+.adopt-button.disabled {
+    background-color: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.7;
+    pointer-events: none;
+}
+
 /* Donate button styling */
 .donate-button {
     background-color: var(--accent-color);
@@ -304,29 +311,51 @@ main {
     color: #ff4757;
 }
 
+.favorite-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.favorite-btn.disabled i {
+    color: #6c757d;
+}
+
 /* Pet status badge */
 .status-badge {
     position: absolute;
     top: 20px;
-    right: 20px;
-    padding: 5px 15px;
+    right: 5px;
+    padding: 8px 16px;
     border-radius: 20px;
     font-size: 0.9em;
     font-weight: bold;
     color: white;
-    background-color: var(--cta-color);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    z-index: 2;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
     animation: pulse 2s infinite;
+}
+
+.status-badge.available {
+    background-color: #28a745;
+}
+
+.status-badge.pending {
+    background-color: #ffc107;
+}
+
+.status-badge.adopted {
+    background-color: #dc3545;
+}
+
+.status-badge.unavailable {
+    background-color: #ef5350;
 }
 
 @keyframes pulse {
     0% { transform: scale(1); }
     50% { transform: scale(1.05); }
     100% { transform: scale(1); }
-}
-
-.status-badge.unavailable {
-    background-color: #ef5350;
 }
 
 /* Pet characteristics */

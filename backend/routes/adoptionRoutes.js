@@ -42,7 +42,6 @@ router.post("/", async (req, res) => {
   } else if (req.user && req.user.id) {
     userId = req.user.id;
   } else if (req.body && req.body.userId) {
-    // Add this check for userId in the request body
     userId = req.body.userId;
   }
 
@@ -56,31 +55,57 @@ router.post("/", async (req, res) => {
       });
   }
 
-  // Create new adoption application
-  const newAdoption = new Adoption({
-    userId, // Now properly retrieved from session
-    petId,
-    applicantInfo: {
-      firstName,
-      lastName,
-      email,
-      phone,
-      address,
-      city,
-      state,
-      zip,
-    },
-    status: "pending", // Default status
-    applicationDate: new Date(),
-  });
-
   try {
+    // First check if the pet is already adopted
+    const pet = await Pet.findById(petId);
+    if (!pet) {
+      return res.status(404).json({ error: "Pet not found" });
+    }
+    
+    if (pet.status === 'adopted') {
+      return res.status(400).json({ error: "This pet has already been adopted" });
+    }
+
+    // Check if user already has a pending adoption for this pet
+    const existingAdoption = await Adoption.findOne({
+      userId,
+      petId,
+      status: "pending"
+    });
+
+    if (existingAdoption) {
+      return res.status(400).json({ 
+        error: "You already have a pending adoption request for this pet" 
+      });
+    }
+
+    // Create new adoption application
+    const newAdoption = new Adoption({
+      userId,
+      petId,
+      applicantInfo: {
+        firstName,
+        lastName,
+        email,
+        phone,
+        address,
+        city,
+        state,
+        zip,
+      },
+      status: "pending",
+      applicationDate: new Date(),
+    });
+
     const adoption = await newAdoption.save();
+
+    // Update pet status to indicate pending adoption
+    await Pet.findByIdAndUpdate(petId, { status: 'pending' });
 
     // If user is logged in, update their profile info
     if (userId) {
       const User = require("../models/User");
-      User.findByIdAndUpdate(
+      await User.findByIdAndUpdate(
         userId,
         {
           firstName,
@@ -95,12 +120,10 @@ router.post("/", async (req, res) => {
       });
     }
 
-    res
-      .status(201)
-      .json({
-        message: "Adoption application submitted successfully",
-        adoption,
-      });
+    res.status(201).json({
+      message: "Adoption application submitted successfully",
+      adoption,
+    });
   } catch (err) {
     console.error("Database error:", err);
     res.status(500).json({ error: "Error submitting adoption application" });

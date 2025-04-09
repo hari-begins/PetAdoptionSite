@@ -16,7 +16,7 @@ const NotificationSchema = new mongoose.Schema({
     },
     type: {
         type: String,
-        enum: ['adoption', 'donation', 'info'],
+        enum: ['adoption', 'donation', 'info', 'new_pet'],
         required: true
     },
     status: {

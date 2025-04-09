@@ -81,9 +81,10 @@ function getNotificationIcon(type) {
     const icons = {
         adoption: '<i class="ri-heart-line"></i>',
         donation: '<i class="ri-gift-line"></i>',
-        info: '<i class="ri-information-line"></i>'
+        info: '<i class="ri-information-line"></i>',
+        new_pet: '<i class="ri-paw-line"></i>'
     };
-    return icons[type] || '';
+    return icons[type] || icons.info;
 }
 
 // Helper function to format notification time
@@ -187,6 +188,55 @@ async function markAllAsRead() {
         // Revert visual changes on error
         unreadCards.forEach(card => {
             card.style.backgroundColor = '';
+        });
+    }
+}
+
+// Function to delete all read notifications with smooth transition
+async function deleteAllRead() {
+    const readCards = document.querySelectorAll('.notification-card:not(.unread)');
+    if (readCards.length === 0) {
+        showAlert('No read notifications to delete', 'info');
+        return;
+    }
+
+    if (!confirm('Are you sure you want to delete all read notifications?')) {
+        return;
+    }
+
+    try {
+        // Start fade out transition
+        readCards.forEach((card, index) => {
+            card.style.transition = 'all 0.3s ease';
+            setTimeout(() => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateX(-20px)';
+            }, index * 100);
+        });
+
+        const response = await fetch('/api/notifications/user/read', {
+            method: 'DELETE'
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to delete read notifications');
+        }
+
+        const result = await response.json();
+
+        // Remove cards after fade out
+        setTimeout(() => {
+            loadNotifications(); // Refresh the notifications list
+        }, readCards.length * 100 + 300);
+
+        showAlert(result.message, 'success');
+    } catch (error) {
+        console.error('Error deleting read notifications:', error);
+        showAlert('Failed to delete read notifications', 'error');
+        // Revert visual changes on error
+        readCards.forEach(card => {
+            card.style.opacity = '1';
+            card.style.transform = '';
         });
     }
 }

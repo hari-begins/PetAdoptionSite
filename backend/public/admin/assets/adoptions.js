@@ -1,3 +1,6 @@
+// Initialize allAdoptions as a global variable
+let allAdoptions = [];
+
 document.addEventListener('DOMContentLoaded', function() {
     // Check if admin is authenticated immediately
     const isAdmin = sessionStorage.getItem('isAdmin');
@@ -9,8 +12,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const adoptionsTableBody = document.getElementById('adoptionsTableBody');
     const statusFilter = document.getElementById('statusFilter');
     const searchInput = document.getElementById('searchInput');
-    
-    let allAdoptions = [];
 
     // Load adoptions immediately
     loadAdoptions();
@@ -22,96 +23,102 @@ document.addEventListener('DOMContentLoaded', function() {
     if (searchInput) {
         searchInput.addEventListener('input', filterAdoptions);
     }
+});
 
-    // Function to load all adoptions
-    function loadAdoptions() {
+// Function to load all adoptions
+async function loadAdoptions() {
+    const adoptionsTableBody = document.getElementById('adoptionsTableBody');
+    if (adoptionsTableBody) {
         adoptionsTableBody.innerHTML = '<tr><td colspan="5" class="text-center">Loading adoptions...</td></tr>';
         
-        fetch('/admin/adoptions', {
-            credentials: 'include' // Include cookies for session authentication
-        })
-        .then(response => {
+        try {
+            const response = await fetch('/admin/adoptions', {
+                credentials: 'include'
+            });
+
             if (!response.ok) {
                 throw new Error('Failed to fetch adoptions');
             }
-            return response.json();
-        })
-        .then(adoptions => {
+
+            const adoptions = await response.json();
             console.log('Adoptions loaded:', adoptions);
-            allAdoptions = adoptions;
+            allAdoptions = adoptions; // Update global allAdoptions
             renderAdoptions(adoptions);
-        })
-        .catch(error => {
+        } catch (error) {
             console.error('Error loading adoptions:', error);
             adoptionsTableBody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Failed to load adoptions. Please try again.</td></tr>';
             showAlert('Failed to load adoptions', 'error');
-        });
-    }
-
-    // Function to render adoptions to the table
-    function renderAdoptions(adoptions) {
-        if (!adoptions.length) {
-            adoptionsTableBody.innerHTML = '<tr><td colspan="5" class="text-center">No adoption requests found</td></tr>';
-            return;
         }
+    }
+}
 
-        adoptionsTableBody.innerHTML = adoptions.map(adoption => `
-            <tr>
-                <td>
-                    <div class="d-flex align-items-center">
-                        <img src="${adoption.petId?.image || '../images/paws.png'}" alt="${adoption.petId?.name}" class="pet-image me-2" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
-                        <div>
-                            <h6 class="mb-0">${adoption.petId?.name || 'Unknown Pet'}</h6>
-                            <small class="text-muted">${adoption.petId?.breed || 'Unknown'}, ${adoption.petId?.age || '?'} years</small>
-                        </div>
-                    </div>
-                </td>
-                <td>
+// Function to render adoptions
+function renderAdoptions(adoptions) {
+    const adoptionsTableBody = document.getElementById('adoptionsTableBody');
+    if (!adoptions.length) {
+        adoptionsTableBody.innerHTML = '<tr><td colspan="5" class="text-center">No adoption requests found</td></tr>';
+        return;
+    }
+
+    adoptionsTableBody.innerHTML = adoptions.map(adoption => `
+        <tr>
+            <td>
+                <div class="d-flex align-items-center">
+                    <img src="${adoption.petId?.image || '../images/paws.png'}" alt="${adoption.petId?.name}" class="pet-image me-2">
                     <div>
-                        <h6 class="mb-0">${adoption.applicantInfo?.firstName} ${adoption.applicantInfo?.lastName}</h6>
-                        <small class="text-muted">${adoption.applicantInfo?.email}</small>
+                        <h6 class="mb-0">${adoption.petId?.name || 'Unknown Pet'}</h6>
+                        <small class="text-muted">${adoption.petId?.breed || 'Unknown'}, ${adoption.petId?.age || '?'} years</small>
                     </div>
-                </td>
-                <td>${new Date(adoption.applicationDate).toLocaleDateString()}</td>
-                <td><span class="badge bg-${getStatusColor(adoption.status)}">${adoption.status}</span></td>
-                <td>
-                    <div class="btn-group btn-group-sm">
-                        <button class="btn btn-outline-primary" onclick="viewAdoptionDetails('${adoption._id}')">
-                            <i class="fas fa-eye"></i>
+                </div>
+            </td>
+            <td>
+                <div>
+                    <h6 class="mb-0">${adoption.applicantInfo?.firstName} ${adoption.applicantInfo?.lastName}</h6>
+                    <small class="text-muted">${adoption.applicantInfo?.email}</small>
+                </div>
+            </td>
+            <td>${new Date(adoption.applicationDate).toLocaleDateString()}</td>
+            <td><span class="badge bg-${getStatusColor(adoption.status)}">${adoption.status}</span></td>
+            <td>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" onclick="viewAdoptionDetails('${adoption._id}')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    ${adoption.status === 'pending' ? `
+                        <button class="btn btn-outline-success" onclick="updateAdoptionStatus('${adoption._id}', 'approved')">
+                            <i class="fas fa-check"></i>
                         </button>
-                        ${adoption.status === 'pending' ? `
-                            <button class="btn btn-outline-success" onclick="updateAdoptionStatus('${adoption._id}', 'approved')">
-                                <i class="fas fa-check"></i>
-                            </button>
-                            <button class="btn btn-outline-danger" onclick="updateAdoptionStatus('${adoption._id}', 'rejected')">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        ` : ''}
-                    </div>
-                </td>
-            </tr>
-        `).join('');
-    }
+                        <button class="btn btn-outline-danger" onclick="updateAdoptionStatus('${adoption._id}', 'rejected')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    ` : ''}
+                    <button class="btn btn-outline-danger" onclick="deleteAdoption('${adoption._id}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
 
-    // Function to filter adoptions
-    function filterAdoptions() {
-        const status = statusFilter.value;
-        const searchTerm = searchInput.value.toLowerCase();
+// Function to filter adoptions
+function filterAdoptions() {
+    const status = document.getElementById('statusFilter').value;
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
 
-        const filtered = allAdoptions.filter(adoption => {
-            const matchesStatus = status === 'all' || adoption.status === status;
-            const matchesSearch = 
-                (adoption.petId?.name || '').toLowerCase().includes(searchTerm) ||
-                (adoption.applicantInfo?.firstName || '').toLowerCase().includes(searchTerm) ||
-                (adoption.applicantInfo?.lastName || '').toLowerCase().includes(searchTerm) ||
-                (adoption.applicantInfo?.email || '').toLowerCase().includes(searchTerm);
-            
-            return matchesStatus && matchesSearch;
-        });
+    const filtered = allAdoptions.filter(adoption => {
+        const matchesStatus = status === 'all' || adoption.status === status;
+        const matchesSearch = 
+            (adoption.petId?.name || '').toLowerCase().includes(searchTerm) ||
+            (adoption.applicantInfo?.firstName || '').toLowerCase().includes(searchTerm) ||
+            (adoption.applicantInfo?.lastName || '').toLowerCase().includes(searchTerm) ||
+            (adoption.applicantInfo?.email || '').toLowerCase().includes(searchTerm);
+        
+        return matchesStatus && matchesSearch;
+    });
 
-        renderAdoptions(filtered);
-    }
-});
+    renderAdoptions(filtered);
+}
 
 // Helper functions
 function getStatusColor(status) {
@@ -212,35 +219,101 @@ function showDetailsModal(detailsHtml, adoption) {
 }
 
 // Function to update adoption status
-function updateAdoptionStatus(adoptionId, status) {
-    fetch(`/admin/adoptions/${adoptionId}/status`, {
-        method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ status }),
-        credentials: 'include'
-    })
-    .then(response => {
-        if (!response.ok) throw new Error('Failed to update status');
-        return response.json();
-    })
-    .then(updatedAdoption => {
-        // Close modal if open
-        const modal = bootstrap.Modal.getInstance(document.getElementById('adoptionDetailsModal'));
-        if (modal) {
-            modal.hide();
+async function updateAdoptionStatus(adoptionId, status) {
+    try {
+        const response = await fetch(`/admin/adoptions/${adoptionId}/status`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status })
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to update status');
+        }
+
+        const adoption = await response.json();
+        
+        // If approved, update the pet status to adopted
+        if (status === 'approved' && adoption.petId) {
+            await fetch(`/admin/pets/${adoption.petId}/status`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: 'adopted' })
+            });
         }
         
-        // Show success message and reload data
+        // If rejected or deleted, make sure the pet is available
+        if ((status === 'rejected' || status === 'deleted') && adoption.petId) {
+            await fetch(`/admin/pets/${adoption.petId}/status`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: 'available' })
+            });
+        }
+
         showAlert(`Adoption ${status} successfully`, 'success');
         // Reload adoptions after a short delay
-        setTimeout(() => window.location.reload(), 1000);
-    })
-    .catch(error => {
+        setTimeout(() => loadAdoptions(), 1000);
+    } catch (error) {
         console.error('Error updating adoption status:', error);
         showAlert('Failed to update adoption status', 'error');
-    });
+    }
+}
+
+// Add delete adoption function
+async function deleteAdoption(adoptionId) {
+    if (!adoptionId || typeof adoptionId !== 'string') {
+        showAlert('Invalid adoption ID', 'error');
+        return;
+    }
+
+    if (!confirm('Are you sure you want to delete this adoption? This will also reset the pet\'s status to available.')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/admin/adoptions/${adoptionId.trim()}`, {
+            method: 'DELETE',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({ error: 'Unknown error occurred' }));
+            throw new Error(errorData.error || 'Failed to delete adoption');
+        }
+
+        const result = await response.json();
+
+        // Close any open modals
+        const modal = document.getElementById('adoptionDetailsModal');
+        if (modal) {
+            const bootstrapModal = bootstrap.Modal.getInstance(modal);
+            if (bootstrapModal) {
+                bootstrapModal.hide();
+            }
+        }
+
+        // Remove the deleted adoption from allAdoptions
+        allAdoptions = allAdoptions.filter(adoption => adoption._id !== adoptionId);
+        
+        // Re-render the table
+        renderAdoptions(allAdoptions);
+        
+        // Show success message
+        showAlert(result.message || 'Adoption deleted successfully', 'success');
+    } catch (error) {
+        console.error('Error deleting adoption:', error);
+        showAlert(error.message || 'Failed to delete adoption', 'error');
+    }
 }
 
 // Function to show alerts (requires alert.js)

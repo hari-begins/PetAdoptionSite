@@ -677,9 +677,13 @@ a {
     color: #ff4757;
 }
 
+.pet-info-container {
+    padding: 10px;
+}
+
 .pet-header {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     margin-bottom: 10px;
 }
@@ -688,12 +692,44 @@ a {
     margin: 0;
     padding: 0;
     border: none;
+    text-align: center;
+    width: 100%;
+    font-weight: 600;
+    color: #333;
 }
 
 .pet-header .favorite-button {
     position: absolute;
     top: 10px;
     right: 10px;
+}
+
+.favorite-button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.status-badge {
+    position: absolute;
+    top: 170px;
+    right: 58px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    font-weight: bold;
+    color: white;
+    z-index: 2;
+}
+
+.status-badge.adopted {
+    background-color: #dc3545;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
 }
 
 h1 {

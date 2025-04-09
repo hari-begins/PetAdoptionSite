@@ -115,9 +115,18 @@
 
             <!-- Recent Activity -->
             <div class="row">
-                <div class="col-lg-8 mb-4 mb-lg-0">
-                    <div class="dashboard-card">
-                        <h5 class="mb-3">Recent Adoption Requests</h5>
+                <div class="col-12">
+                    <!-- Pet Categories Chart -->
+                    <div class="dashboard-card mb-4">
+                        <h5 class="mb-3">Pet Categories Distribution</h5>
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="petCategoriesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Pending Adoptions -->
+                    <div class="dashboard-card mb-4">
+                        <h5 class="mb-3">Pending Adoption Requests</h5>
                         <div class="table-responsive">
                             <table class="table table-hover">
                                 <thead>
@@ -138,36 +147,36 @@
                             <a href="adoption.html" class="btn btn-sm btn-primary">View All Adoptions</a>
                         </div>
                     </div>
-                </div>
-                
-                <!-- <div class="col-lg-4">
+
+                    <!-- Recent Donations -->
                     <div class="dashboard-card mb-4">
-                        <h5 class="mb-3">Pet Categories</h5>
-                        <canvas id="petCategoriesChart" width="400" height="300"></canvas>
-                    </div> -->
-                    
+                        <h5 class="mb-3">Recent Donations</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Pet</th>
+                                        <th>Donor</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-donations-tbody">
+                                    <!-- Dynamic content will be inserted here by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-end mt-3">
+                            <a href="donation.html" class="btn btn-sm btn-primary">View All Donations</a>
+                        </div>
+                    </div>
+
+                    <!-- Recent Users -->
                     <div class="dashboard-card">
                         <h5 class="mb-3">Recent Users</h5>
                         <ul class="list-group list-group-flush">
-                            <li class="list-group-item px-0 py-2">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <h6 class="mb-0"></h6>
-                                        <small class="text-muted"></small>
-                                    </div>
-                                    <span class="badge bg-primary">New</span>
-                                </div>
-                            </li>
-                            <li class="list-group-item px-0 py-2">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <h6 class="mb-0"></h6>
-                                        <small class="text-muted"></small>
-                                    </div>
-                                    <span class="badge bg-primary"></span>
-                                </div>
-                            </li>
-                           
+                            <!-- User entries will be populated by JavaScript -->
                         </ul>
                         <div class="text-end mt-3">
                             <a href="user.html" class="btn btn-sm btn-primary">View All Users</a>

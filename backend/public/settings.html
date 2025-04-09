@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Furry Tales</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.css">
+    <link href="css/settings.css" rel="stylesheet">
+    <link href="css/home.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/alert.css">
+</head>
+<body>
+    <header class="header" id="header">
+        <nav class="nav container">
+            <a href="Home.html" class="nav__logo">
+                <img src="images/paws.png" alt="Paws Logo">
+            </a>
+            <h1>FURRY TALES</h1>
+            <div class="nav__menu" id="nav-menu">
+                <ul class="nav__list">
+                    <li class="nav__item">
+                        <a href="Home.html" class="nav__link">Home</a>
+                    </li>
+                    <li class="nav__item">
+                        <a href="Home.html#about" class="nav__link">About Us</a>
+                    </li>
+                    <li class="nav__item">
+                        <a href="service.html" class="nav__link">Services</a>
+                    </li>
+                    <li class="nav__item">
+                        <a href="Home.html#fish" class="nav__link">Featured</a>
+                    </li>
+                    <li class="nav__item">
+                        <a href="Home.html#contact" class="nav__link">Contact</a>
+                    </li>
+                </ul>
+                <div class="nav__close" id="nav-close">
+                    <i class="ri-close-line"></i>
+                </div>
+            </div>
+            <div class="nav__actions">
+                <div id="user-info" style="display: none;">
+                    <span id="username-display"></span>
+                </div>
+                <i class="ri-search-line nav__search" id="search-btn"></i>
+                <i class="ri-menu-line nav__toggle" id="nav-toggle"></i>
+            </div>
+        </nav>
+    </header>
+
+    <div class="search" id="search">
+        <form action="" class="search__form">
+            <i class="ri-search-line search__icon"></i>
+            <input type="search" placeholder="What are you looking for?" class="search__input input">
+        </form>
+        <i class="ri-close-line search__close" id="search-close"></i>
+    </div>
+        
+    <div class="settings-container">
+        <div class="settings-header">
+            <h1>Settings</h1>
+        </div>
+            
+        <div class="settings-section">
+            <h2>Account Settings</h2>
+            <form id="passwordForm" class="settings-form">
+                <div class="form-group">
+                    <label for="currentPassword">Current Password</label>
+                    <input type="password" id="currentPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm New Password</label>
+                    <input type="password" id="confirmPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Change Password</button>
+            </form>
+        </div>
+            
+        <div class="settings-section">
+            <h2>Notification Preferences</h2>
+            <div class="notification-settings">
+                <div class="notification-option">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="newPetNotifications" checked>
+                        <span class="toggle-slider"></span>
+                        New Pet Notifications
+                    </label>
+                    <p class="notification-description">Get notified when new pets are available for adoption</p>
+                </div>
+                <div class="notification-option">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="adoptionNotifications" checked>
+                        <span class="toggle-slider"></span>
+                        Adoption Status Updates
+                    </label>
+                    <p class="notification-description">Get notified about updates to your adoption applications</p>
+                </div>
+                <div class="notification-option">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="emailNotifications" checked>
+                        <span class="toggle-slider"></span>
+                        Email Notifications
+                    </label>
+                    <p class="notification-description">Receive notifications via email</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h2>Privacy Settings</h2>
+            <div class="privacy-settings">
+                <div class="notification-option">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="profileVisibility" checked>
+                        <span class="toggle-slider"></span>
+                        Public Profile
+                    </label>
+                    <p class="notification-description">Allow other users to see your profile</p>
+                </div>
+                <div class="notification-option">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="activityVisibility" checked>
+                        <span class="toggle-slider"></span>
+                        Activity Visibility
+                    </label>
+                    <p class="notification-description">Show your adoption activities to other users</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h2>Communication Preferences</h2>
+            <div class="communication-settings">
+                <div class="notification-option">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="newsletterSubscription" checked>
+                        <span class="toggle-slider"></span>
+                        Newsletter Subscription
+                    </label>
+                    <p class="notification-description">Receive our monthly newsletter with pet care tips and adoption stories</p>
+                </div>
+                <div class="notification-option">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="promotionalEmails">
+                        <span class="toggle-slider"></span>
+                        Promotional Emails
+                    </label>
+                    <p class="notification-description">Receive updates about special events and promotions</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section danger-zone">
+            <h2>Account Management</h2>
+            <div class="account-management">
+                <button id="deactivateAccount" class="btn btn-warning">Deactivate Account</button>
+                <button id="deleteAccount" class="btn btn-danger">Delete Account</button>
+                <p class="warning-text">Warning: Account deletion is permanent and cannot be undone.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/settings.js"></script>
+    <script src="assets/home.js"></script>
+    <script src="assets/alert.js"></script>
+</body>
+</html>
