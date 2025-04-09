@@ -7,6 +7,7 @@ const petBreed = urlParams.get('breed');
 const petAge = urlParams.get('age');
 const petType = urlParams.get('type');
 const petDescription = urlParams.get('description');
+const petStatus = urlParams.get('status');
 
 // Debug output
 console.log('URL Parameters Debug:', {
@@ -15,7 +16,8 @@ console.log('URL Parameters Debug:', {
     petName,
     petBreed,
     petAge,
-    petType
+    petType,
+    petStatus
 });
 
 // Check if pet is in favorites
@@ -88,18 +90,45 @@ function updateFavoriteButton(isFavorite) {
 }
 
 // Set pet details dynamically
-if (petName && petImage && petBreed && petAge && petDescription) {
-    document.getElementById('pet-name').innerText = petName;
+if (petName && petImage && petBreed && petAge) {
     document.getElementById('pet-image').src = petImage;
     document.getElementById('pet-image').alt = petName;
+    document.getElementById('pet-name').innerText = petName;
     document.getElementById('pet-breed').innerText = `Breed: ${petBreed}`;
     document.getElementById('pet-age').innerText = `Age: ${petAge}`;
-    document.getElementById('pet-description').innerText = `${petName} is a friendly and energetic ${petType} who loves to play fetch and go for long walks. He is looking for a loving home!`;
+    document.getElementById('pet-description').innerText = petDescription || `${petName} is a friendly and energetic ${petType} who loves to play fetch and go for long walks. He is looking for a loving home!`;
+
+    // Update status badge and controls
+    const statusBadge = document.querySelector('.status-badge');
+    const adoptButton = document.querySelector('.adopt-button');
+    const favoriteBtn = document.querySelector('.favorite-btn');
+
+    if (petStatus === 'adopted' || petStatus === 'pending') {
+        statusBadge.textContent = petStatus === 'adopted' ? 'Adopted' : 'Pending Adoption';
+        statusBadge.classList.add(petStatus.toLowerCase());
+        
+        if (adoptButton) {
+            adoptButton.classList.add('disabled');
+            adoptButton.onclick = (e) => {
+                e.preventDefault();
+                showAlert(`Sorry, this pet ${petStatus === 'adopted' ? 'has already been adopted' : 'has a pending adoption request'}.`, 'error');
+            };
+        }
+
+        if (favoriteBtn) {
+            favoriteBtn.classList.add('disabled');
+            favoriteBtn.onclick = (e) => {
+                e.preventDefault();
+                showAlert(`Sorry, you cannot add ${petStatus === 'adopted' ? 'an adopted pet' : 'a pet with pending adoption'} to favorites.`, 'error');
+            };
+        }
+    } else {
+        statusBadge.textContent = 'Available';
+        statusBadge.classList.add('available');
+    }
     
     // Check if user is logged in
     const username = sessionStorage.getItem('username');
-    console.log('Username from sessionStorage:', username);
-    
     if (username) {
         checkFavoriteStatus();
     }
@@ -108,21 +137,19 @@ if (petName && petImage && petBreed && petAge && petDescription) {
 // Initialize event listeners
 document.addEventListener('DOMContentLoaded', () => {
     const favoriteBtn = document.querySelector('.favorite-btn');
-    if (favoriteBtn) {
+    if (favoriteBtn && !favoriteBtn.classList.contains('disabled')) {
         favoriteBtn.addEventListener('click', toggleFavorite);
     }
 
     const adoptButton = document.querySelector('.adopt-button');
-    if (adoptButton) {
+    if (adoptButton && !adoptButton.classList.contains('disabled')) {
         adoptButton.addEventListener('click', (event) => {
             const username = sessionStorage.getItem('username');
             if (!username) {
                 event.preventDefault();
                 window.location.href = 'register.html';
             } else {
-                console.log('User logged in:', username);
-                const adoptionUrl = `adoption.html?id=${encodeURIComponent(petId)}&name=${encodeURIComponent(petName)}&image=${encodeURIComponent(petImage)}&breed=${encodeURIComponent(petBreed)}&age=${encodeURIComponent(petAge)}&description=${encodeURIComponent(petDescription || '')}`;
-                console.log('Redirecting to:', adoptionUrl);
+                const adoptionUrl = `adoption.html?id=${encodeURIComponent(petId)}&name=${encodeURIComponent(petName)}&image=${encodeURIComponent(petImage)}&breed=${encodeURIComponent(petBreed)}&age=${encodeURIComponent(petAge)}&type=${encodeURIComponent(petType)}&description=${encodeURIComponent(petDescription || '')}`;
                 window.location.href = adoptionUrl;
             }
         });

@@ -177,8 +177,13 @@ h1 {
   border-bottom: 1px solid #eee;
 }
 
+.table tbody tr {
+  transition: all 0.3s ease;
+}
+
 .table tbody tr:hover {
-  background-color: #f8f9fa;
+  background-color: #f8fafc;
+  transform: scale(1.01);
 }
 
 .profile-photo {
@@ -212,27 +217,60 @@ h1 {
 }
 
 .btn {
-  padding: 6px 12px;
-  border-radius: 4px;
-  font-size: 12px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
   text-decoration: none;
   cursor: pointer;
   border: none;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.btn i {
+  margin-right: 6px;
 }
 
 .view-btn {
   background-color: #ebf8ff;
   color: #3182ce;
+  border: 1px solid #bee3f8;
 }
 
-.edit-btn {
+.view-btn:hover {
+  background-color: #3182ce;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(49, 130, 206, 0.2);
+}
+
+.update-btn {
   background-color: #f0fff4;
   color: #38a169;
+  border: 1px solid #c6f6d5;
+}
+
+.update-btn:hover {
+  background-color: #38a169;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(56, 161, 105, 0.2);
 }
 
 .delete-btn {
   background-color: #fff5f5;
   color: #e53e3e;
+  border: 1px solid #fed7d7;
+}
+
+.delete-btn:hover {
+  background-color: #e53e3e;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(229, 62, 62, 0.2);
 }
 
 .no-data {

@@ -232,16 +232,24 @@ document.addEventListener('DOMContentLoaded', async function() {
         Object.values(categories).forEach(container => container.innerHTML = '');
 
         pets.forEach(pet => {
+            const statusBadge = (pet.status === 'adopted' || pet.status === 'pending') ? 
+                `<div class="status-badge ${pet.status}">${pet.status === 'adopted' ? 'Adopted' : 'Pending'}</div>` : '';
             const petCard = `
-                <div class="pet" data-id="${pet._id}" data-name="${pet.name}" data-image="${pet.imageUrl}" data-breed="${pet.breed}" data-age="${pet.age}" data-type="${pet.type}" data-description="${pet.description}">
+                <div class="pet" data-id="${pet._id}" data-name="${pet.name}" data-image="${pet.imageUrl}" 
+                     data-breed="${pet.breed}" data-age="${pet.age}" data-type="${pet.type}" 
+                     data-description="${pet.description || ''}" data-status="${pet.status}">
                     <div class="pet-image-container">
                         <img src="${pet.imageUrl}" alt="${pet.name}">
-                        <button class="favorite-button" onclick="toggleFavorite('${pet._id}', event)">
+                        ${statusBadge}
+                        <button class="favorite-button" onclick="toggleFavorite('${pet._id}', event)" 
+                                ${(pet.status === 'adopted' || pet.status === 'pending') ? 'disabled' : ''}>
                             <i class="fa-heart favorite-icon ${favorites.has(pet._id) ? 'fas favorited' : 'far'}"></i>
                         </button>
                     </div>
                     <div class="pet-info-container">
-                        <h3>${pet.name}</h3>
+                        <div class="pet-header">
+                            <h3>${pet.name}</h3>
+                        </div>
                         <p>Age: ${pet.age} years | Breed: ${pet.breed}</p>
                     </div>
                 </div>
@@ -320,15 +328,19 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.addEventListener('click', function(e) {
         const pet = e.target.closest('.pet');
         if (pet && !e.target.closest('.favorite-button')) {
-            const petId = encodeURIComponent(pet.getAttribute('data-id'));
-            const petName = encodeURIComponent(pet.getAttribute('data-name'));
-            const petImage = encodeURIComponent(pet.getAttribute('data-image'));
-            const petBreed = encodeURIComponent(pet.getAttribute('data-breed'));
-            const petAge = encodeURIComponent(pet.getAttribute('data-age'));
-            const petType = encodeURIComponent(pet.getAttribute('data-type')); 
-            const petDescription = encodeURIComponent(pet.getAttribute('data-description'));
+            const petData = {
+                id: pet.getAttribute('data-id'),
+                name: pet.getAttribute('data-name'),
+                image: pet.getAttribute('data-image'),
+                breed: pet.getAttribute('data-breed'),
+                age: pet.getAttribute('data-age'),
+                type: pet.getAttribute('data-type'),
+                description: pet.getAttribute('data-description'),
+                status: pet.getAttribute('data-status')
+            };
 
-            window.location.href = `pet_details.html?id=${petId}&name=${petName}&image=${petImage}&breed=${petBreed}&age=${petAge}&type=${petType}&description=${petDescription}`;
+            const url = `pet_details.html?${new URLSearchParams(petData).toString()}`;
+            window.location.href = url;
         }
     });
 

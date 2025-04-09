@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
 const Pet = require('../models/Pet');
+const bcrypt = require('bcrypt');
 
 // Get user by ID - No auth required
 router.get('/:id', (req, res) => {
@@ -278,6 +279,184 @@ router.delete('/favorites/pets/:petId', async (req, res) => {
         res.json({ message: 'Pet removed from favorites' });
     } catch (error) {
         console.error('Error removing from favorites:', error);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Change password
+router.put('/:id/password', async (req, res) => {
+    try {
+        // Check if user is authenticated using session
+        if (!req.session?.user?.id || req.session.user.id !== req.params.id) {
+            return res.status(401).json({ error: 'Not authorized' });
+        }
+
+        const { currentPassword, newPassword } = req.body;
+        const user = await User.findById(req.params.id);
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        // Verify current password
+        const isMatch = await bcrypt.compare(currentPassword, user.password);
+        if (!isMatch) {
+            return res.status(400).json({ error: 'Current password is incorrect' });
+        }
+
+        // Hash new password
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        user.password = hashedPassword;
+        await user.save();
+
+        res.json({ message: 'Password updated successfully' });
+    } catch (error) {
+        console.error('Error updating password:', error);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Get notification preferences
+router.get('/:id/notifications/preferences', async (req, res) => {
+    try {
+        // Check if user is authenticated using session
+        if (!req.session?.user?.id || req.session.user.id !== req.params.id) {
+            return res.status(401).json({ error: 'Not authorized' });
+        }
+
+        const user = await User.findById(req.params.id);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        res.json(user.notificationPreferences || { newPetNotifications: true });
+    } catch (error) {
+        console.error('Error fetching notification preferences:', error);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Update notification preferences
+router.put('/:id/notifications/preferences', async (req, res) => {
+    try {
+        // Check if user is authenticated using session
+        if (!req.session?.user?.id || req.session.user.id !== req.params.id) {
+            return res.status(401).json({ error: 'Not authorized' });
+        }
+
+        const { newPetNotifications } = req.body;
+        const user = await User.findByIdAndUpdate(
+            req.params.id,
+            { 
+                'notificationPreferences.newPetNotifications': newPetNotifications 
+            },
+            { new: true }
+        );
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        res.json(user.notificationPreferences);
+    } catch (error) {
+        console.error('Error updating notification preferences:', error);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Get user settings
+router.get('/:id/settings', async (req, res) => {
+    try {
+        if (!req.session?.user?.id || req.session.user.id !== req.params.id) {
+            return res.status(401).json({ error: 'Not authorized' });
+        }
+
+        const user = await User.findById(req.params.id);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        res.json({
+            privacy: user.privacy,
+            communication: user.communication,
+            accountStatus: user.accountStatus
+        });
+    } catch (error) {
+        console.error('Error fetching user settings:', error);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Update privacy settings
+router.put('/:id/settings/privacy', async (req, res) => {
+    try {
+        if (!req.session?.user?.id || req.session.user.id !== req.params.id) {
+            return res.status(401).json({ error: 'Not authorized' });
+        }
+
+        const user = await User.findByIdAndUpdate(
+            req.params.id,
+            { 'privacy': req.body },
+            { new: true }
+        );
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        res.json(user.privacy);
+    } catch (error) {
+        console.error('Error updating privacy settings:', error);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Update communication preferences
+router.put('/:id/settings/communication', async (req, res) => {
+    try {
+        if (!req.session?.user?.id || req.session.user.id !== req.params.id) {
+            return res.status(401).json({ error: 'Not authorized' });
+        }
+
+        const user = await User.findByIdAndUpdate(
+            req.params.id,
+            { 'communication': req.body },
+            { new: true }
+        );
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        res.json(user.communication);
+    } catch (error) {
+        console.error('Error updating communication preferences:', error);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Deactivate account
+router.put('/:id/deactivate', async (req, res) => {
+    try {
+        if (!req.session?.user?.id || req.session.user.id !== req.params.id) {
+            return res.status(401).json({ error: 'Not authorized' });
+        }
+
+        const user = await User.findByIdAndUpdate(
+            req.params.id,
+            { accountStatus: 'deactivated' },
+            { new: true }
+        );
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        // Clear session
+        req.session.destroy();
+        res.json({ message: 'Account deactivated successfully' });
+    } catch (error) {
+        console.error('Error deactivating account:', error);
         res.status(500).json({ error: 'Server error' });
     }
 });

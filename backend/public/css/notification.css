@@ -67,7 +67,15 @@
     animation: slideDown 0.4s ease-out;
 }
 
-.mark-all-read {
+.notification-actions .d-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.mark-all-read,
+.delete-all-read {
     background-color: #007bff;
     color: #ffffff;
     border: none;
@@ -82,13 +90,24 @@
     font-size: 0.95rem;
 }
 
+.delete-all-read {
+    background-color: #dc3545;
+}
+
 .mark-all-read:hover {
     background-color: #0056b3;
     transform: translateY(-2px);
     box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
 }
 
-.mark-all-read:active {
+.delete-all-read:hover {
+    background-color: #c82333;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+}
+
+.mark-all-read:active,
+.delete-all-read:active {
     transform: translateY(0);
 }
 
@@ -160,6 +179,19 @@
     background-color: #fff3e0;
     color: #e65100;
     border: 1px solid rgba(230, 81, 0, 0.2);
+}
+
+.notification-type.new_pet {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.notification-type.new_pet i {
+    color: white;
+}
+
+.notification-card.unread .notification-type.new_pet {
+    animation: pulse 2s infinite;
 }
 
 .notification-title {
@@ -283,6 +315,18 @@
 
 @keyframes spin {
     to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+    }
 }
 
 /* Responsive design */

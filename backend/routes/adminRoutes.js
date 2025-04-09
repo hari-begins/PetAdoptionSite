@@ -119,10 +119,22 @@ router.get('/dashboard', adminAuthMiddleware, async (req, res) => {
     
     // Get recent adoptions
     const recentAdoptions = await Adoption.find()
-      .populate('petId', 'name image')
+      .populate('petId', 'name image imageUrl')
       .populate('userId', 'name')
       .sort({ applicationDate: -1 })
       .limit(5);
+
+    // Get recent donations
+    const recentDonations = await Donation.find()
+      .populate('user', 'name')
+      .sort({ createdAt: -1 })
+      .limit(3);
+    
+    // Get recent users (non-admin)
+    const recentUsers = await User.find({ isAdmin: { $ne: true } })
+      .sort({ createdAt: -1 })
+      .limit(2)
+      .select('name email createdAt');
     
     console.log('Dashboard stats:', { pets, users, adoptions, pending });
     
@@ -141,13 +153,26 @@ router.get('/dashboard', adminAuthMiddleware, async (req, res) => {
         _id: adoption._id,
         pet: {
           name: adoption.petId.name,
-          imageUrl: adoption.petId.image
+          imageUrl: adoption.petId.imageUrl || adoption.petId.image || 'images/paws.png'
         },
         user: {
           name: adoption.userId.name
         },
         status: adoption.status,
         createdAt: adoption.applicationDate
+      })),
+      recentDonations: recentDonations.map(donation => ({
+        _id: donation._id,
+        petName: donation.petName,
+        petImage: donation.petImage || 'images/paws.png',
+        donorName: donation.user ? donation.user.name : donation.donorName || 'Anonymous',
+        status: donation.status,
+        createdAt: donation.createdAt
+      })),
+      recentUsers: recentUsers.map(user => ({
+        name: user.name,
+        email: user.email,
+        createdAt: user.createdAt
       }))
     });
   } catch (error) {
@@ -228,6 +253,31 @@ router.post('/pets', adminAuthMiddleware, async (req, res) => {
     
     await newPet.save();
     console.log('New pet added with ID:', newPet._id);
+
+    // Send notifications to users who have enabled new pet notifications
+    try {
+      const users = await User.find({
+        'notificationPreferences.newPetNotifications': true,
+        'accountStatus': 'active' // Only send to active users
+      });
+
+      const petDetails = `${age ? age + ' year old ' : ''}${breed ? breed + ' ' : ''}${type}`;
+      const notifications = users.map(user => ({
+        userId: user._id,
+        title: 'New Pet Available for Adoption',
+        message: `${name}, a ${petDetails}, has just been added to our adoption list! View their profile to learn more.`,
+        type: 'new_pet',
+        relatedId: newPet._id
+      }));
+
+      if (notifications.length > 0) {
+        await Notification.insertMany(notifications);
+        console.log(`Sent new pet notifications to ${notifications.length} users`);
+      }
+    } catch (notificationError) {
+      console.error('Error sending notifications:', notificationError);
+      // Continue with the response even if notifications fail
+    }
     
     res.status(201).json({ success: true, pet: newPet });
   } catch (error) {
@@ -262,6 +312,27 @@ router.put('/pets/:id', adminAuthMiddleware, async (req, res) => {
     res.json({ success: true, pet });
   } catch (error) {
     console.error('Error updating pet:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Update pet status
+router.put('/pets/:id/status', adminAuthMiddleware, async (req, res) => {
+  try {
+    const { status } = req.body;
+    const pet = await Pet.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true }
+    );
+
+    if (!pet) {
+      return res.status(404).json({ error: 'Pet not found' });
+    }
+
+    res.json(pet);
+  } catch (error) {
+    console.error('Error updating pet status:', error);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -439,34 +510,79 @@ router.put('/adoptions/:id/status', adminAuthMiddleware, async (req, res) => {
     const { status } = req.body;
     console.log(`Updating adoption status to ${status} for ID: ${req.params.id}`);
     
-    const adoption = await Adoption.findByIdAndUpdate(
-      req.params.id,
-      { status },
-      { new: true }
-    )
-    .populate('petId', 'name species breed age image')
-    .populate('userId', 'name email phone address');
+    const adoption = await Adoption.findById(req.params.id)
+      .populate('petId', 'name species breed age image');
     
     if (!adoption) {
       console.log('Adoption request not found with ID:', req.params.id);
       return res.status(404).json({ error: 'Adoption request not found' });
     }
 
-    // Create notification for the user
+    // Update pet status based on adoption status
+    if (adoption.petId) {
+      const petStatus = status === 'approved' ? 'adopted' : 'available';
+      await Pet.findByIdAndUpdate(adoption.petId._id, { status: petStatus });
+    }
+
+    // Update adoption status
+    adoption.status = status;
+    await adoption.save();
+
+    // Create notification for the user with proper pet name
     const notification = new Notification({
-      userId: adoption.userId._id,
+      userId: adoption.userId,
       title: `Adoption ${status}`,
-      message: `Your adoption request for ${adoption.petId.name} has been ${status}.`,
+      message: `Your adoption request for ${adoption.petId ? adoption.petId.name : 'the pet'} has been ${status}.`,
       type: 'adoption',
       relatedId: adoption._id
     });
     await notification.save();
     
+    // Fetch updated adoption with populated fields
+    const updatedAdoption = await Adoption.findById(adoption._id)
+      .populate('petId', 'name species breed age image')
+      .populate('userId', 'name email phone address');
+    
     console.log('Adoption status updated for:', adoption._id);
-    res.json(adoption);
+    res.json(updatedAdoption);
   } catch (error) {
     console.error('Error updating adoption status:', error);
     res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Delete an adoption request
+router.delete('/adoptions/:id', adminAuthMiddleware, async (req, res) => {
+  try {
+    console.log('Attempting to delete adoption with ID:', req.params.id);
+    
+    const adoption = await Adoption.findById(req.params.id);
+    if (!adoption) {
+      console.log('Adoption not found for deletion with ID:', req.params.id);
+      return res.status(404).json({ error: 'Adoption not found' });
+    }
+
+    console.log('Found adoption to delete:', {
+      id: adoption._id,
+      petId: adoption.petId,
+      status: adoption.status
+    });
+
+    // Reset the pet's status to available
+    if (adoption.petId) {
+      console.log('Updating pet status to available:', adoption.petId);
+      await Pet.findByIdAndUpdate(adoption.petId, { status: 'available' });
+    }
+
+    // Delete the adoption
+    console.log('Deleting adoption record');
+    await Adoption.findByIdAndDelete(adoption._id);
+
+    console.log('Adoption deleted successfully');
+    res.json({ success: true, message: 'Adoption deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting adoption:', error);
+    res.status(500).json({ error: 'Server error: ' + error.message });
   }
 });
 
@@ -481,6 +597,27 @@ router.get('/donations', adminAuthMiddleware, async (req, res) => {
     res.json(donations);
   } catch (error) {
     console.error('Error fetching donations:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Delete a pet donation
+router.delete('/donations/:id', adminAuthMiddleware, async (req, res) => {
+  try {
+    console.log('Deleting donation with ID:', req.params.id);
+    const donation = await Donation.findById(req.params.id);
+
+    if (!donation) {
+      return res.status(404).json({ error: 'Donation not found' });
+    }
+
+    // Delete the donation
+    await Donation.findByIdAndDelete(req.params.id);
+
+    console.log('Donation deleted successfully');
+    res.json({ success: true, message: 'Donation deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting donation:', error);
     res.status(500).json({ error: 'Server error' });
   }
 });

@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return new bootstrap.Dropdown(dropdownToggle);
     });
 
-    // Fetch dashboard statistics and recent adoptions
+    // Fetch dashboard statistics and recent data
     fetch('/admin/dashboard')
         .then(response => response.json())
         .then(data => {
@@ -35,6 +35,16 @@ document.addEventListener('DOMContentLoaded', function() {
             // Update recent adoptions table
             if (data.recentAdoptions && data.recentAdoptions.length > 0) {
                 updateRecentAdoptions(data.recentAdoptions);
+            }
+
+            // Update recent donations list
+            if (data.recentDonations && data.recentDonations.length > 0) {
+                updateRecentDonations(data.recentDonations);
+            }
+
+            // Update recent users section
+            if (data.recentUsers && data.recentUsers.length > 0) {
+                updateRecentUsers(data.recentUsers);
             }
         })
         .catch(error => {
@@ -61,13 +71,17 @@ document.addEventListener('DOMContentLoaded', function() {
                     datasets: [{
                         data: chartData.data,
                         backgroundColor: [
-                            '#3498db',
-                            '#e74c3c',
-                            '#2ecc71',
-                            '#f39c12',
-                            '#9b59b6'
+                            '#FF6B6B',  // Warm red for dogs
+                            '#4ECDC4',  // Teal for cats
+                            '#45B7D1',  // Sky blue for birds
+                            '#96CEB4',  // Soft green for fish
+                            '#FFEEAD'   // Soft yellow for others
                         ],
-                        borderWidth: 0
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverBorderWidth: 4,
+                        hoverBorderColor: '#ffffff',
+                        hoverOffset: 10
                     }]
                 },
                 options: {
@@ -75,10 +89,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     maintainAspectRatio: false,
                     plugins: {
                         legend: {
-                            position: 'bottom',
+                            position: 'right',
                             labels: {
                                 padding: 20,
-                                boxWidth: 12
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                font: {
+                                    size: 12,
+                                    family: "'Segoe UI', sans-serif"
+                                }
                             }
                         },
                         tooltip: {
@@ -88,12 +107,28 @@ document.addEventListener('DOMContentLoaded', function() {
                                     const value = context.raw || 0;
                                     const total = context.dataset.data.reduce((acc, data) => acc + data, 0);
                                     const percentage = Math.round((value / total) * 100);
-                                    return `${label}: ${value} (${percentage}%)`;
+                                    return ` ${label}: ${value} (${percentage}%)`;
                                 }
-                            }
+                            },
+                            titleFont: {
+                                size: 14,
+                                family: "'Segoe UI', sans-serif"
+                            },
+                            bodyFont: {
+                                size: 13,
+                                family: "'Segoe UI', sans-serif"
+                            },
+                            padding: 12,
+                            boxPadding: 6
                         }
                     },
-                    cutout: '70%'
+                    cutout: '65%',
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true,
+                        duration: 800,
+                        easing: 'easeOutQuart'
+                    }
                 }
             });
         }
@@ -104,24 +139,30 @@ document.addEventListener('DOMContentLoaded', function() {
         const tbody = document.querySelector('.table tbody');
         tbody.innerHTML = '';
 
-        adoptions.forEach(adoption => {
+        // Filter only pending adoptions
+        const pendingAdoptions = adoptions.filter(adoption => adoption.status === 'pending');
+
+        if (pendingAdoptions.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center">No pending adoption requests</td></tr>';
+            return;
+        }
+
+        pendingAdoptions.forEach(adoption => {
             const row = document.createElement('tr');
             row.innerHTML = `
                 <td>
                     <div class="d-flex align-items-center">
-                        <img src="${adoption.pet.imageUrl || 'assets/paws.png'}" alt="${adoption.pet.name}" class="me-2" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                        <img src="../${adoption.pet.imageUrl}" alt="${adoption.pet.name}" class="me-2" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
                         <span>${adoption.pet.name}</span>
                     </div>
                 </td>
                 <td>${adoption.user.name}</td>
                 <td>${new Date(adoption.createdAt).toLocaleDateString()}</td>
-                <td><span class="badge bg-${getStatusBadgeColor(adoption.status)}">${adoption.status}</span></td>
+                <td><span class="badge bg-warning">Pending</span></td>
                 <td>
                     <div class="btn-group btn-group-sm">
                         <a href="adoption.html?id=${adoption._id}" class="btn btn-outline-primary">View</a>
-                        ${adoption.status === 'pending' ? 
-                            `<button class="btn btn-outline-success approve-btn" data-id="${adoption._id}">Approve</button>` : 
-                            ''}
+                        <button class="btn btn-outline-success approve-btn" data-id="${adoption._id}">Approve</button>
                     </div>
                 </td>
             `;
@@ -130,6 +171,156 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Setup approve buttons
         setupApproveButtons();
+    }
+
+    let filteredDonations = []; // Store donations for filtering
+
+    // Function to update recent donations list
+    function updateRecentDonations(donations) {
+        const tbody = document.getElementById('recent-donations-tbody');
+        if (!tbody) return;
+
+        if (!donations.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center">No recent donations</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = donations.map(donation => `
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <img src="${donation.petImage || '../images/paws.png'}" alt="${donation.petName}" 
+                            class="me-2" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                        <span>${donation.petName}</span>
+                    </div>
+                </td>
+                <td>${donation.donorName || 'Anonymous'}</td>
+                <td>${formatDate(donation.createdAt)}</td>
+                <td><span class="badge bg-${getStatusBadgeColor(donation.status)}">${donation.status}</span></td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        ${donation.status === 'pending' ? `
+                            <button class="btn btn-outline-success" onclick="handleDonationAction('${donation._id}', 'approved')">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="handleDonationAction('${donation._id}', 'rejected')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        ` : ''}
+                        <a href="donation.html?id=${donation._id}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function setupDonationFilters() {
+        const filterButtons = document.querySelectorAll('.donations-list + .btn-group .btn');
+        filterButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                // Remove active class from all buttons
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                // Add active class to clicked button
+                e.target.classList.add('active');
+                
+                const filter = e.target.dataset.filter;
+                let filtered = filteredDonations;
+                
+                if (filter !== 'all') {
+                    filtered = filteredDonations.filter(d => d.status === filter);
+                }
+                
+                renderDonations(filtered);
+            });
+        });
+    }
+
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffInHours = Math.floor((now - date) / (1000 * 60 * 60));
+        
+        if (diffInHours < 24) {
+            return diffInHours === 0 ? 'Just now' : `${diffInHours}h ago`;
+        }
+        return date.toLocaleDateString();
+    }
+
+    async function handleDonationAction(donationId, status) {
+        try {
+            const response = await fetch(`/admin/pet-donations/${donationId}/status`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status })
+            });
+
+            if (!response.ok) throw new Error('Failed to update donation');
+
+            showAlert(`Donation ${status} successfully`, 'success');
+            // Refresh dashboard data
+            fetchDashboardData();
+        } catch (error) {
+            console.error('Error updating donation:', error);
+            showAlert('Failed to update donation status', 'error');
+        }
+    }
+
+    // Function to fetch dashboard data
+    function fetchDashboardData() {
+        fetch('/admin/dashboard')
+            .then(response => response.json())
+            .then(data => {
+                // Update statistics
+                const statValues = document.querySelectorAll('.stat-value');
+                statValues[0].textContent = data.stats.pets || 0;
+                statValues[1].textContent = data.stats.adoptions || 0;
+                statValues[2].textContent = data.stats.users || 0;
+                statValues[3].textContent = data.stats.pending || 0;
+                
+                // Update recent adoptions table
+                if (data.recentAdoptions && data.recentAdoptions.length > 0) {
+                    updateRecentAdoptions(data.recentAdoptions);
+                }
+
+                // Update recent donations list
+                if (data.recentDonations && data.recentDonations.length > 0) {
+                    updateRecentDonations(data.recentDonations);
+                }
+
+                // Update recent users section
+                if (data.recentUsers && data.recentUsers.length > 0) {
+                    updateRecentUsers(data.recentUsers);
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching dashboard data:', error);
+                showAlert('Failed to refresh dashboard data', 'error');
+            });
+    }
+
+    // Function to update recent users list
+    function updateRecentUsers(users) {
+        const usersList = document.querySelector('.dashboard-card:last-child .list-group');
+        if (!usersList) return;
+
+        if (users.length === 0) {
+            usersList.innerHTML = '<li class="list-group-item">No recent users</li>';
+            return;
+        }
+
+        usersList.innerHTML = users.map(user => `
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0">${user.name}</h6>
+                    <small class="text-muted">${user.email}</small>
+                </div>
+                <span class="badge bg-primary">New</span>
+            </li>
+        `).join('');
     }
 
     // Function to get appropriate badge color for status
