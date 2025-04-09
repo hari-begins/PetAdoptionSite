@@ -164,7 +164,7 @@ router.get('/dashboard', adminAuthMiddleware, async (req, res) => {
       recentDonations: recentDonations.map(donation => ({
         _id: donation._id,
         petName: donation.petName,
-        petImage: donation.petImage || 'images/paws.png',
+        imageUrl: donation.imageUrl || 'images/paws.png',
         donorName: donation.user ? donation.user.name : donation.donorName || 'Anonymous',
         status: donation.status,
         createdAt: donation.createdAt
@@ -464,18 +464,13 @@ router.get('/adoptions', adminAuthMiddleware, async (req, res) => {
     console.log('Session user:', req.session.user);
     
     const adoptions = await Adoption.find()
-      .populate('petId', 'name species breed age image')
+      .populate({
+        path: 'petId',
+        select: 'name breed age type imageUrl status'
+      })
       .populate('userId', 'name email phone address');
       
-    console.log(`Found ${adoptions.length} adoption requests:`, 
-      adoptions.map(a => ({
-        id: a._id,
-        pet: a.petId?.name,
-        applicant: `${a.applicantInfo.firstName} ${a.applicantInfo.lastName}`,
-        status: a.status
-      }))
-    );
-    
+    console.log(`Found ${adoptions.length} adoption requests`);
     res.json(adoptions);
   } catch (error) {
     console.error('Error fetching adoptions:', error);
@@ -488,7 +483,10 @@ router.get('/adoptions/:id', adminAuthMiddleware, async (req, res) => {
   try {
     console.log('Fetching adoption request with ID:', req.params.id);
     const adoption = await Adoption.findById(req.params.id)
-      .populate('petId', 'name species breed age image')
+      .populate({
+        path: 'petId',
+        select: 'name breed age type imageUrl status'
+      })
       .populate('userId', 'name email phone address');
 
     if (!adoption) {

@@ -101,6 +101,9 @@ function renderDonations(donations) {
                             <i class="fas fa-times"></i>
                         </button>
                     ` : ''}
+                    <button class="btn btn-outline-primary" onclick="viewDonationDetails('${donation._id}')">
+                        <i class="fas fa-eye"></i>
+                    </button>
                     <button class="btn btn-outline-danger" onclick="deleteDonation('${donation._id}')">
                         <i class="fas fa-trash"></i>
                     </button>
@@ -167,4 +170,97 @@ async function deleteDonation(donationId) {
         console.error('Error deleting donation:', error);
         showAlert('Failed to delete donation', 'error');
     }
+}
+
+// Function to view donation details
+async function viewDonationDetails(donationId) {
+    try {
+        const response = await fetch(`/admin/pet-donations/${donationId}`, {
+            credentials: 'include'
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch donation details');
+        const donation = await response.json();
+
+        // Handle image path
+        let imagePath = '../images/paws.png';
+        if (donation.imageUrl) {
+            if (donation.imageUrl.startsWith('/')) {
+                imagePath = '..' + donation.imageUrl;
+            } else if (donation.imageUrl.startsWith('images/')) {
+                imagePath = '../' + donation.imageUrl;
+            } else {
+                imagePath = '../images/' + donation.imageUrl;
+            }
+        }
+
+        const detailsHtml = `
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="mb-3">Pet Information</h6>
+                    <img src="${imagePath}" alt="${donation.petName}" class="img-fluid rounded mb-3" style="max-height: 200px; object-fit: cover;">
+                    <p><strong>Name:</strong> ${donation.petName}</p>
+                    <p><strong>Type:</strong> ${donation.type}</p>
+                    <p><strong>Breed:</strong> ${donation.breed}</p>
+                    <p><strong>Age:</strong> ${donation.age} ${donation.age === 1 ? 'year' : 'years'}</p>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="mb-3">Donor Information</h6>
+                    <p><strong>Name:</strong> ${donation.user?.name || 'Anonymous'}</p>
+                    <p><strong>Email:</strong> ${donation.user?.email || 'N/A'}</p>
+                    <p><strong>Status:</strong> <span class="badge bg-${getStatusColor(donation.status)}">${donation.status}</span></p>
+                    <p><strong>Donation Date:</strong> ${new Date(donation.createdAt).toLocaleString()}</p>
+                </div>
+            </div>
+        `;
+
+        showDetailsModal(detailsHtml, donation);
+    } catch (error) {
+        console.error('Error fetching donation details:', error);
+        showAlert('Failed to load donation details', 'error');
+    }
+}
+
+// Function to show details modal
+function showDetailsModal(detailsHtml, donation) {
+    // Remove existing modal if any
+    const existingModal = document.getElementById('donationDetailsModal');
+    if (existingModal) {
+        existingModal.remove();
+    }
+
+    // Create new modal
+    const modalHtml = `
+        <div class="modal fade" id="donationDetailsModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Donation Details</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        ${detailsHtml}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        ${donation.status === 'pending' ? `
+                            <button type="button" class="btn btn-success" onclick="updateDonationStatus('${donation._id}', 'approved')">
+                                Approve
+                            </button>
+                            <button type="button" class="btn btn-danger" onclick="updateDonationStatus('${donation._id}', 'rejected')">
+                                Reject
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Add modal to body
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('donationDetailsModal'));
+    modal.show();
 }
