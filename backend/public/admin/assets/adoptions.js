@@ -25,6 +25,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
+// Function to update stats cards
+function updateStats(adoptions) {
+    document.getElementById('totalAdoptions').textContent = adoptions.length;
+    document.getElementById('pendingAdoptions').textContent = 
+        adoptions.filter(a => a.status === 'pending').length;
+    document.getElementById('approvedAdoptions').textContent = 
+        adoptions.filter(a => a.status === 'approved').length;
+    document.getElementById('rejectedAdoptions').textContent = 
+        adoptions.filter(a => a.status === 'rejected').length;
+}
+
 // Function to load all adoptions
 async function loadAdoptions() {
     const adoptionsTableBody = document.getElementById('adoptionsTableBody');
@@ -43,6 +54,7 @@ async function loadAdoptions() {
             const adoptions = await response.json();
             console.log('Adoptions loaded:', adoptions);
             allAdoptions = adoptions; // Update global allAdoptions
+            updateStats(adoptions); // Update stats cards
             renderAdoptions(adoptions);
         } catch (error) {
             console.error('Error loading adoptions:', error);
@@ -60,11 +72,24 @@ function renderAdoptions(adoptions) {
         return;
     }
 
-    adoptionsTableBody.innerHTML = adoptions.map(adoption => `
+    adoptionsTableBody.innerHTML = adoptions.map(adoption => {
+        // Handle image path
+        let imagePath = 'assets/paws.png';
+        if (adoption.petId?.imageUrl) {
+            if (adoption.petId.imageUrl.startsWith('/')) {
+                imagePath = '..' + adoption.petId.imageUrl;
+            } else if (adoption.petId.imageUrl.startsWith('images/')) {
+                imagePath = '../' + adoption.petId.imageUrl;
+            } else {
+                imagePath = '../images/' + adoption.petId.imageUrl;
+            }
+        }
+
+        return `
         <tr>
             <td>
                 <div class="d-flex align-items-center">
-                    <img src="${adoption.petId?.image || '../images/paws.png'}" alt="${adoption.petId?.name}" class="pet-image me-2">
+                    <img src="${imagePath}" alt="${adoption.petId?.name || 'Pet'}" class="pet-image me-2">
                     <div>
                         <h6 class="mb-0">${adoption.petId?.name || 'Unknown Pet'}</h6>
                         <small class="text-muted">${adoption.petId?.breed || 'Unknown'}, ${adoption.petId?.age || '?'} years</small>
@@ -98,7 +123,8 @@ function renderAdoptions(adoptions) {
                 </div>
             </td>
         </tr>
-    `).join('');
+        `;
+    }).join('');
 }
 
 // Function to filter adoptions
@@ -117,7 +143,9 @@ function filterAdoptions() {
         return matchesStatus && matchesSearch;
     });
 
+    // Update both the table and stats with filtered data
     renderAdoptions(filtered);
+    updateStats(filtered); // Update stats based on filtered data
 }
 
 // Helper functions
@@ -140,10 +168,23 @@ function viewAdoptionDetails(adoptionId) {
         return response.json();
     })
     .then(adoption => {
+        // Handle image path
+        let imagePath = 'assets/paws.png';
+        if (adoption.petId?.imageUrl) {
+            if (adoption.petId.imageUrl.startsWith('/')) {
+                imagePath = '..' + adoption.petId.imageUrl;
+            } else if (adoption.petId.imageUrl.startsWith('images/')) {
+                imagePath = '../' + adoption.petId.imageUrl;
+            } else {
+                imagePath = '../images/' + adoption.petId.imageUrl;
+            }
+        }
+
         const detailsHtml = `
             <div class="row">
                 <div class="col-md-6">
                     <h6 class="mb-3">Pet Information</h6>
+                    <img src="${imagePath}" alt="${adoption.petId?.name || 'Pet'}" class="img-fluid rounded mb-3" style="max-height: 200px; object-fit: cover;">
                     <p><strong>Name:</strong> ${adoption.petId?.name || 'Unknown'}</p>
                     <p><strong>Breed:</strong> ${adoption.petId?.breed || 'Unknown'}</p>
                     <p><strong>Age:</strong> ${adoption.petId?.age || '?'} years</p>
@@ -257,9 +298,27 @@ async function updateAdoptionStatus(adoptionId, status) {
             });
         }
 
+        // Update the adoption in allAdoptions array
+        const index = allAdoptions.findIndex(a => a._id === adoptionId);
+        if (index !== -1) {
+            allAdoptions[index] = { ...allAdoptions[index], status };
+        }
+
+        // Get current filtered data and update UI
+        const currentFiltered = getCurrentFilteredData();
+        renderAdoptions(currentFiltered);
+        updateStats(currentFiltered);
+
+        // Close modal if open
+        const modal = document.getElementById('adoptionDetailsModal');
+        if (modal) {
+            const bootstrapModal = bootstrap.Modal.getInstance(modal);
+            if (bootstrapModal) {
+                bootstrapModal.hide();
+            }
+        }
+
         showAlert(`Adoption ${status} successfully`, 'success');
-        // Reload adoptions after a short delay
-        setTimeout(() => loadAdoptions(), 1000);
     } catch (error) {
         console.error('Error updating adoption status:', error);
         showAlert('Failed to update adoption status', 'error');
@@ -305,8 +364,10 @@ async function deleteAdoption(adoptionId) {
         // Remove the deleted adoption from allAdoptions
         allAdoptions = allAdoptions.filter(adoption => adoption._id !== adoptionId);
         
-        // Re-render the table
-        renderAdoptions(allAdoptions);
+        // Re-render the table and update stats
+        const currentFiltered = getCurrentFilteredData();
+        renderAdoptions(currentFiltered);
+        updateStats(currentFiltered);
         
         // Show success message
         showAlert(result.message || 'Adoption deleted successfully', 'success');
@@ -314,6 +375,23 @@ async function deleteAdoption(adoptionId) {
         console.error('Error deleting adoption:', error);
         showAlert(error.message || 'Failed to delete adoption', 'error');
     }
+}
+
+// Helper function to get current filtered data based on filters
+function getCurrentFilteredData() {
+    const status = document.getElementById('statusFilter').value;
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+    return allAdoptions.filter(adoption => {
+        const matchesStatus = status === 'all' || adoption.status === status;
+        const matchesSearch = 
+            (adoption.petId?.name || '').toLowerCase().includes(searchTerm) ||
+            (adoption.applicantInfo?.firstName || '').toLowerCase().includes(searchTerm) ||
+            (adoption.applicantInfo?.lastName || '').toLowerCase().includes(searchTerm) ||
+            (adoption.applicantInfo?.email || '').toLowerCase().includes(searchTerm);
+        
+        return matchesStatus && matchesSearch;
+    });
 }
 
 // Function to show alerts (requires alert.js)

@@ -711,8 +711,8 @@ a {
 
 .status-badge {
     position: absolute;
-    top: 170px;
-    right: 58px;
+    top: 4px;
+    right: 112px;
     padding: 5px 12px;
     border-radius: 20px;
     font-size: 0.9em;

@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <tr>
                 <td>
                     <div class="d-flex align-items-center">
-                        <img src="${donation.petImage || '../images/paws.png'}" alt="${donation.petName}" 
+                        <img src="${donation.imageUrl || '../images/paws.png'}" alt="${donation.petName}" 
                             class="me-2" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
                         <span>${donation.petName}</span>
                     </div>
